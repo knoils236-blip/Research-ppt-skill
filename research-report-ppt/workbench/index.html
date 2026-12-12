@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>科研PPT工作台</title>
+<meta name="claude:search" content="科研汇报幻灯片编辑工作台，像 PowerPoint 一样改字体、字号、加粗、颜色、高亮、对齐，插入文本框、形状和图片并拖动缩放；每页可切换多种内容表达方式；点击图片或文字留下批注交给安装了 skill 的 AI 助手修改（所有改动实时写入 deck.json），并用滑块对比修改前后；导出 .pptx 和 Markdown 演讲稿。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700;900&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e9eaec,#0c0c0e);--pane:light-dark(#f7f7f8,#151518);--pane2:light-dark(#ffffff,#1c1c20);
+--line:light-dark(#d5d6da,#2a2a30);--ink:light-dark(#141417,#ececef);--mute:light-dark(#62636b,#9a9aa3);
+--acc:light-dark(#0f2d69,#ffffff);--accink:light-dark(#ffffff,#0c0c0e);--hot:#e60012;--ok:light-dark(#1d7a4c,#5fd39a);
+--chip:light-dark(#ececef,#232328)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--pane2);border-radius:8px;padding:0 12px;min-height:36px}
+button:hover{border-color:var(--mute)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
+button.ghost{background:transparent;border-color:transparent}
+button:disabled{opacity:.45;cursor:default}
+input,textarea,select{background:var(--pane2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:16px;width:100%}
+textarea{resize:vertical;min-height:64px}
+label{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
+#app{display:grid;height:100%;grid-template-columns:184px minmax(0,1fr) 340px;grid-template-rows:52px minmax(0,1fr);grid-template-areas:"top top top" "rail stage side"}
+#top{grid-area:top;display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--pane)}
+#top h1{font-size:15px;margin:0 10px 0 0;font-weight:600;white-space:nowrap}
+#top .doc{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+#top .grp{display:flex;gap:6px;flex-wrap:nowrap}
+#rail{grid-area:rail;border-right:1px solid var(--line);background:var(--pane);display:flex;flex-direction:column}
+#thumbs{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:10px}
+.th{position:relative;border:2px solid transparent;border-radius:6px;cursor:pointer;background:#fff;flex:none}
+.th.on{border-color:var(--hot)}
+.th .n{position:absolute;left:-2px;bottom:-2px;background:var(--pane);color:var(--mute);font-size:11px;padding:0 5px;border-radius:0 6px 0 0}
+.th .cnt{position:absolute;right:4px;bottom:4px;background:var(--hot);color:#fff;font-size:11px;border-radius:9px;padding:0 6px}
+.mini{position:relative;overflow:hidden;pointer-events:none}
+.mini>.sl{transform-origin:0 0;position:absolute;left:0;top:0}
+#railbtn{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-top:1px solid var(--line)}
+#railbtn button{flex:1 1 40%;padding:0 6px;font-size:13px}
+#stage{grid-area:stage;position:relative;display:flex;flex-direction:column;min-height:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--pane2)}
+.seg button{border:0;border-radius:0;background:transparent}
+.seg button.on{background:var(--acc);color:var(--accink)}
+#hint{color:var(--mute);font-size:13px;margin-left:6px}
+#canvas{flex:1;position:relative;display:flex;align-items:center;justify-content:center;padding:14px 18px 96px;min-height:0}
+#frame{position:relative;box-shadow:0 18px 50px rgba(0,0,0,.35);border-radius:4px;background:#fff}
+#frame .layer{position:absolute;inset:0;overflow:hidden}
+#frame .layer>.sl{transform-origin:0 0}
+#before{pointer-events:none}
+#split{position:absolute;top:0;bottom:0;width:0;border-left:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);cursor:ew-resize;z-index:5}
+#split i{position:absolute;top:50%;left:-19px;width:36px;height:36px;margin-top:-18px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font-style:normal;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.tag{position:absolute;top:10px;z-index:6;background:rgba(20,20,22,.78);color:#fff;font-size:12px;font-weight:600;letter-spacing:.04em;padding:4px 9px;border-radius:6px}
+#pins{position:absolute;inset:0;pointer-events:none;z-index:4}
+.pin{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50% 50% 50% 2px;background:var(--hot);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;pointer-events:auto;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.35);border:0;min-height:0;padding:0}
+.pin.done{background:#1d7a4c}.pin.work{background:#b26b00}
+#hl{position:absolute;pointer-events:none;border:1.5px solid #2f80ff;border-radius:2px;z-index:3;display:none}
+#frame.note{cursor:crosshair}
+#frame.edit [data-t]:hover{outline:1px dashed rgba(47,128,255,.8)}
+#frame.note [data-t]:hover{outline:2px solid rgba(230,0,18,.7)}
+[contenteditable=true]{outline:2px solid #2f80ff!important;background:rgba(47,128,255,.06);cursor:text;user-select:text!important;-webkit-user-select:text!important}
+#ask{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:min(720px,calc(100% - 32px));z-index:8}
+#askbox{display:flex;align-items:center;gap:8px;background:rgba(24,24,28,.92);color:#f1f1f3;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:6px 6px 6px 14px;backdrop-filter:blur(8px)}
+#askbox input{background:transparent;border:0;color:#fff;padding:8px 2px}
+#askbox input::placeholder{color:#a9a9b2}
+#askbox button{background:#fff;color:#111;border:0;font-weight:600;flex:none;white-space:nowrap}
+#askmsg{display:none;margin-bottom:8px;background:rgba(24,24,28,.92);color:#f1f1f3;border-radius:14px;padding:9px 12px;align-items:center;gap:10px;border:1px solid rgba(255,255,255,.12)}
+#askmsg .t{flex:1}
+#askmsg button{background:transparent;color:#fff;border:0;min-height:30px;padding:0 6px;text-decoration:underline}
+#chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;justify-content:center}
+.chip{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:0 12px;min-height:30px;font-size:13px}
+.spark{width:16px;height:16px;flex:none}
+.pulse{animation:pl 1.2s infinite}@keyframes pl{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+#side{grid-area:side;border-left:1px solid var(--line);background:var(--pane);display:flex;flex-direction:column;min-height:0}
+#tabs{display:flex;border-bottom:1px solid var(--line);padding:0 6px}
+#tabs button{flex:1;border:0;border-radius:0;background:transparent;border-bottom:2px solid transparent;padding:0 4px;color:var(--mute);min-height:44px}
+#tabs button.on{color:var(--ink);border-bottom-color:var(--hot);font-weight:600}
+#tabs .b{display:inline-block;background:var(--hot);color:#fff;border-radius:8px;font-size:11px;padding:0 5px;margin-left:3px}
+#panel{flex:1;overflow:auto;padding:14px 14px 24px}
+.sec{margin-bottom:18px}
+.sec h3{font-size:12.5px;color:var(--mute);font-weight:600;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
+.looks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.look{cursor:pointer;text-align:center;font-size:12.5px;color:var(--mute);background:transparent;border:0;padding:0;min-height:0}
+.look .mini{border:2px solid transparent;border-radius:6px;background:#fff}
+.look.on .mini{border-color:var(--hot)}
+.look.on{color:var(--ink);font-weight:600}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+.note{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;background:var(--pane2)}
+.note .h{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--mute);margin-bottom:4px}
+.note .k{width:20px;height:20px;border-radius:50%;background:var(--hot);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700;flex:none}
+.note.done .k{background:#1d7a4c}.note.work .k{background:#b26b00}
+.note .x{margin-top:6px;font-size:13px;color:var(--mute);border-left:2px solid var(--line);padding-left:8px}
+.note .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.note .acts button{min-height:30px;font-size:12.5px;padding:0 9px}
+.iss{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer;background:transparent;border-left:0;border-right:0;border-top:0;border-radius:0;width:100%;text-align:left;min-height:0}
+.iss b{color:var(--hot);font-weight:600;white-space:nowrap}
+.muted{color:var(--mute);font-size:13px}
+.assets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.asset{padding:0;border:2px solid transparent;border-radius:6px;background:#fff;aspect-ratio:4/3;overflow:hidden;min-height:0}
+.asset img{width:100%;height:100%;object-fit:contain;display:block}
+.asset.on{border-color:var(--hot)}
+#pop{position:fixed;z-index:30;width:300px;background:var(--pane2);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 12px 40px rgba(0,0,0,.35);display:none}
+#pop .who{font-size:12.5px;color:var(--mute);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pop .chips{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
+#pop .chip{min-height:28px;font-size:12px;padding:0 9px}
+.ov{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px}
+.ov .card{background:var(--pane);border:1px solid var(--line);border-radius:14px;width:min(1180px,100%);max-height:100%;overflow:auto;padding:18px}
+.ov .card h2{margin:0 0 4px;font-size:20px}
+.story{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:12px;overflow-x:auto;padding:12px 0}
+.story .col h4{margin:0 0 8px;font-size:14px}
+.sc{background:var(--pane2);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;cursor:pointer;width:100%;text-align:left;display:block;min-height:0}
+.sc .k{color:var(--hot);font-weight:600}
+.sc .bar{margin-top:6px;font-size:12.5px;color:var(--mute)}
+#show{position:fixed;inset:0;z-index:50;background:#000;display:none;align-items:center;justify-content:center}
+#show .sl{transform-origin:0 0}
+#toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:#111;color:#fff;padding:8px 14px;border-radius:10px;z-index:60;display:none;font-size:13.5px}
+#measure{position:fixed;left:-20000px;top:0;width:1280px;height:720px;visibility:hidden}
+@media (max-width:1050px){
+ body{overflow:auto}
+ #app{height:auto;min-height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto;grid-template-areas:"top" "stage" "rail" "side"}
+ #top{flex-wrap:wrap;padding:8px 12px;height:auto}
+ #top .doc{flex-basis:100%;order:3}
+ #top .grp{flex-wrap:wrap}
+ #canvas{min-height:58vw;padding:10px 12px 118px}
+ #rail{border:0;border-top:1px solid var(--line)}
+ #thumbs{flex-direction:row;overflow-x:auto}
+ #side{border:0;border-top:1px solid var(--line)}
+ #panel{overflow:visible}
+ #canvas{flex-direction:column;padding:10px 12px 14px}
+ #ask{position:static;transform:none;width:100%;margin-top:12px}
+ #railbtn button{flex:1 1 18%}
+}
+
+#ribbon{display:flex;align-items:center;gap:4px;padding:8px 12px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:var(--pane)}
+#ribbon button{min-height:32px;padding:0 8px;font-size:13px;border-radius:6px}
+#ribbon .seg button{border-radius:0}
+#ribbon select{width:auto;padding:4px 6px;font-size:13px;min-height:32px;border-radius:6px}
+#rfont{max-width:118px}
+#ribbon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;vertical-align:middle}
+#ribbon .rs{width:1px;align-self:stretch;background:var(--line);margin:2px 4px}
+#ribbon button.on{background:var(--acc);color:var(--accink)}
+.cpick{display:inline-flex;align-items:stretch}
+.cpick button{border-top-right-radius:0!important;border-bottom-right-radius:0!important;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1}
+.cpick button i{display:block;width:18px;height:4px;border-radius:1px}
+.cpick input{width:20px;min-height:32px;padding:0;border:1px solid var(--line);border-left:0;border-radius:0 6px 6px 0;cursor:pointer;background:var(--pane2)}
+.cpick input::-webkit-color-swatch-wrapper{padding:0 6px}.cpick input::-webkit-color-swatch{border:0;background:none!important;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid var(--mute);height:0;margin-top:13px}
+#rb{position:absolute;pointer-events:none;z-index:3;display:none;border:1px dashed #2f80ff}#rb.same{border-color:transparent}
+#frame.edit .sl{user-select:none;-webkit-user-select:none}
+#rb .hd8{position:absolute;width:10px;height:10px;background:#fff;border:1.5px solid #2f80ff;border-radius:2px;pointer-events:auto;margin:-5px 0 0 -5px}
+#frame.edit .fe{cursor:move}
+.vlook .why{font-size:12px;color:var(--mute);font-weight:400;margin-top:2px;line-height:1.35}
+.badge{display:inline-block;font-size:11px;padding:0 6px;border-radius:6px;background:var(--chip);color:var(--mute);margin-left:4px}
+.sl .ft{font-size:20px;padding:4px 6px;overflow:hidden;line-height:1.3;color:#1a1a1a}
+.note.queued .k{background:#2f80ff}.pin.queued{background:#2f80ff}
+
+/* ---------- slide (1280×720) ---------- */
+.sl{position:relative;width:1280px;height:720px;background:#fff;color:#1a1a1a;overflow:hidden;font-family:"Times New Roman","Noto Sans SC","Microsoft YaHei","PingFang SC",serif;font-weight:700;line-height:1.3;text-align:left;letter-spacing:0}
+.sl *{box-sizing:border-box}
+.sl .a{position:absolute}
+.sl .hd{left:32px;top:14px;height:60px;width:1050px;font-size:40px;color:#0f2d69;display:flex;align-items:center;white-space:nowrap}
+.sl .pg{right:34px;top:14px;height:60px;width:120px;font-size:32px;display:flex;align-items:center;justify-content:flex-end}
+.sl .l1{left:28px;right:28px;top:80px;height:6px;background:#0f2d69}
+.sl .l2{left:28px;right:28px;top:89px;height:2px;background:#0f2d69}
+.sl .sum{left:46px;right:46px;top:104px;height:48px;border:1.5px solid #bfbfbf;background:#fff}
+.sl .dia{left:64px;top:121px;width:14px;height:14px;background:#e60012;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.sl .sumt{left:90px;right:56px;top:104px;height:48px;font-size:22px;display:flex;align-items:center;white-space:nowrap;overflow:hidden}
+.sl .bar{left:0;right:0;top:664px;height:56px;background:#0f2d69;color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 30px}
+.sl .pn{background:#fff;border:1.5px solid #bfbfbf}
+.sl .pn.hl{border:2px solid #e60012}
+.sl .ph{position:absolute;left:8px;right:8px;top:8px;height:42px;background:#0f2d69;color:#fff;font-size:21px;display:flex;align-items:center;padding:0 12px;white-space:nowrap;overflow:hidden}
+.sl .ph::before{content:">>\00a0\00a0"}
+.sl .pn.hl .ph{background:#e60012}
+.sl .pn.tab{background:#eef2f8}
+.sl .pn.tab .ph{left:-1px;top:-24px;right:auto;padding:0 18px;height:40px}
+.sl .pn.tab .ph::before{content:none}
+.sl .pb{position:absolute;left:12px;right:12px;top:60px;bottom:12px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.sl .pn.tab .pb{top:26px}
+.sl .pb.wide{flex-direction:row}
+.sl .fig{position:relative;flex:1 1 0;min-height:90px}
+.sl .fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.sl .fig .ph0{position:absolute;inset:0;border:2px dashed #bfbfbf;display:grid;place-items:center;color:#9a9a9a;font-size:18px}
+.sl .main{flex:1 1 0;display:flex;flex-direction:column;min-height:0;gap:10px}
+.sl .items{display:flex;flex-direction:column;justify-content:space-evenly;gap:6px;flex:0 0 auto}
+.sl .pb.only .items{flex:1 1 0}
+.sl .pb.wide .items{flex:1 1 0;justify-content:center}
+.sl .it{display:flex;gap:10px;align-items:flex-start}
+.sl .mk{flex:none;width:14px;height:14px;margin-top:6px;border:2.2px solid #e60012}
+.sl .mk.tri{border:0;background:#e60012;clip-path:polygon(0 0,100% 50%,0 100%)}
+.sl .it .tx{font-size:19px;flex:1}
+.sl .nt{border:2px solid #e60012;padding:8px 12px;font-size:18px;flex:0 0 auto}
+.sl .tb{display:grid;flex:0 0 auto}
+.sl .tb>div{display:flex;align-items:center;justify-content:center;text-align:center;font-size:17px;padding:5px 6px;min-height:36px}
+.sl .tb .th0{background:#0f2d69;color:#fff}
+.sl .tb .z1{background:#eef2f8}
+.sl .tb .z0{background:#fff}
+.sl .tb .rd{color:#e60012}
+.sl .kpis{display:flex;flex-direction:column;gap:10px;flex:1 1 0;justify-content:space-evenly}
+.sl .kpis.h{flex-direction:row}
+.sl .kp{flex:1;background:#eef2f8;border:1px solid #bfbfbf;position:relative;min-height:84px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto;column-gap:12px;padding:6px 12px}
+.sl .kp .v{font-size:32px;color:#0f2d69;display:flex;align-items:center;white-space:nowrap}
+.sl .kp .v.rd{color:#e60012}
+.sl .kp .lb{font-size:20px;color:#0f2d69;display:flex;align-items:center}
+.sl .kp .sb{grid-column:1/3;font-size:16px;text-align:center}
+.sl .chain{display:flex;align-items:stretch;flex:1 1 0;gap:0}
+.sl .chain.v{flex-direction:column}
+.sl .st{flex:1 1 0;background:#eef2f8;border:1.5px solid #bfbfbf;display:flex;flex-direction:column;min-height:0}
+.sl .st.hl{border:2px solid #e60012}
+.sl .st .sh{background:#0f2d69;color:#fff;font-size:20px;height:40px;display:flex;align-items:center;justify-content:center;text-align:center;flex:none;padding:0 6px}
+.sl .st.hl .sh{background:#e60012}
+.sl .st .sd{font-size:18px;padding:8px 10px;flex:1;display:flex;align-items:center}
+.sl .lk{flex:0 0 64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.sl .chain.v .lk{flex:0 0 34px;flex-direction:row}
+.sl .lk .lt{font-size:15px;color:#e60012;text-align:center;white-space:nowrap}
+.sl .ra{width:38px;height:26px;background:#e60012;clip-path:polygon(0 30%,60% 30%,60% 0,100% 50%,60% 100%,60% 70%,0 70%)}
+.sl .da{width:24px;height:22px;background:#e60012;clip-path:polygon(30% 0,70% 0,70% 55%,100% 55%,50% 100%,0 55%,30% 55%)}
+.sl .chev{width:22px;height:34px;background:#e60012;clip-path:polygon(0 0,45% 0,100% 50%,45% 100%,0 100%,55% 50%)}
+.sl .bdg{display:flex;flex:1 1 0;gap:14px;flex-direction:column;justify-content:space-evenly}
+.sl .bdg.h{flex-direction:row}
+.sl .bg{display:flex;gap:14px;align-items:center;flex:1}
+.sl .bn{flex:none;width:50px;height:50px;border-radius:50%;background:#f5b700;color:#e60012;font-size:26px;display:flex;align-items:center;justify-content:center}
+.sl .bg .bt{font-size:21px;color:#0f2d69}
+.sl .bg .bd{font-size:18px;margin-top:4px}
+.sl .flow{display:flex;flex-direction:column;flex:1 1 0;gap:6px}
+.sl .fr{display:flex;gap:8px;flex:1 1 0;min-height:0}
+.sl .fl{flex:0 0 40px;background:#0f2d69;color:#fff;font-size:19px;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-line;line-height:1.15}
+.sl .fs{flex:1;display:flex;flex-direction:column;gap:2px;min-height:0}
+.sl .fsr{display:flex;align-items:stretch;flex:1 1 0;min-height:0}
+.sl .fsr .st .sd{font-size:16px;padding:4px 8px;gap:8px}
+.sl .fsr .st .sh{font-size:18px;height:34px}
+.sl .fsr .st .sd img{height:100%;max-height:70px;max-width:45%;object-fit:contain;flex:none}
+.sl .fsr .lk{flex:0 0 30px}
+.sl .loop{height:26px;position:relative;flex:none}
+.sl .loop .lv1,.sl .loop .lv2{position:absolute;top:0;width:2px;height:16px;background:#0f2d69}
+.sl .loop .lh{position:absolute;top:15px;height:2px;background:#0f2d69}
+.sl .loop .lu{position:absolute;top:-2px;width:14px;height:10px;margin-left:-6px;background:#0f2d69;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.sl .loop .ll{position:absolute;top:10px;font-size:15px;color:#e60012;background:#fff;padding:0 6px}
+.sl .flk{flex:none;border:1.5px solid #e60012;color:#e60012;font-size:17px;text-align:center;padding:4px 8px;margin-left:48px}
+.sl .vt{white-space:pre-line;line-height:1.15}
+</style>
+</head>
+<body>
+<div id="app">
+ <header id="top">
+  <h1>科研PPT工作台</h1>
+  <span class="doc" id="docname"></span>
+  <div class="grp">
+   <button id="undo" title="撤销 Ctrl+Z">撤销</button>
+   <button id="redo" title="重做 Ctrl+Y">重做</button>
+   <span id="sync" class="muted" style="font-size:12.5px;white-space:nowrap"></span>
+   <button id="bstory">故事线</button>
+   <button id="bshow">演示</button>
+   <button id="bimport">导入</button>
+   <button id="bexport" class="pri">导出 PPTX</button>
+  </div>
+ </header>
+ <aside id="rail">
+  <div id="thumbs" aria-label="页面"></div>
+  <div id="railbtn">
+   <button id="sadd">新增页</button><button id="sdup">复制</button>
+   <button id="sup" aria-label="上移">上移</button><button id="sdown" aria-label="下移">下移</button>
+   <button id="sdel">删除</button>
+  </div>
+ </aside>
+ <main id="stage">
+  <div id="ribbon" role="toolbar" aria-label="格式">
+   <div class="seg" role="group" aria-label="模式"><button id="medit" class="on" title="点选、拖动、双击改字">编辑</button><button id="mnote" title="点击元素留下批注">批注</button></div>
+   <span class="rs"></span>
+   <select id="rfont" title="字体" aria-label="字体"><option value="">默认字体</option><option>微软雅黑</option><option>黑体</option><option>宋体</option><option>楷体</option><option>仿宋</option><option>Times New Roman</option><option>Arial</option></select>
+   <select id="rsize" title="字号（磅）" aria-label="字号"><option value="">字号</option></select>
+   <button data-cmd="grow" title="增大字号">A+</button><button data-cmd="shrink" title="减小字号">A−</button>
+   <span class="rs"></span>
+   <button data-cmd="bold" title="加粗 Ctrl+B"><b>B</b></button><button data-cmd="italic" title="倾斜 Ctrl+I"><i style="font-family:serif">I</i></button><button data-cmd="underline" title="下划线 Ctrl+U"><u>U</u></button><button data-cmd="strike" title="删除线"><s>S</s></button>
+   <span class="cpick" title="字体颜色"><button data-cmd="color" aria-label="字体颜色">A<i id="ccolor" style="background:#e60012"></i></button><input type="color" id="rcolor" value="#e60012" list="pal" aria-label="选择字体颜色"></span>
+   <span class="cpick" title="文字高亮"><button data-cmd="hl" aria-label="文字高亮"><span style="padding:0 2px">ab</span><i id="chl" style="background:#ffe500"></i></button><input type="color" id="rhl" value="#ffe500" list="pal" aria-label="选择高亮颜色"></span>
+   <span class="rs"></span>
+   <button data-cmd="left" title="左对齐" aria-label="左对齐"><svg viewBox="0 0 16 16"><path d="M2 3h12M2 6.5h8M2 10h12M2 13.5h8"/></svg></button><button data-cmd="center" title="居中" aria-label="居中"><svg viewBox="0 0 16 16"><path d="M2 3h12M4 6.5h8M2 10h12M4 13.5h8"/></svg></button><button data-cmd="right" title="右对齐" aria-label="右对齐"><svg viewBox="0 0 16 16"><path d="M2 3h12M6 6.5h8M2 10h12M6 13.5h8"/></svg></button>
+   <button data-cmd="clear" title="清除格式">清除格式</button>
+   <span class="rs"></span>
+   <button data-ins="text" title="插入文本框">文本框</button>
+   <select id="rshape" title="插入形状" aria-label="插入形状"><option value="">形状</option><option value="rect">矩形</option><option value="round">圆角矩形</option><option value="oval">椭圆</option><option value="arrow">箭头</option><option value="line">直线</option></select>
+   <button data-ins="img" title="插入图片">图片</button><input type="file" id="insimg" accept="image/png,image/jpeg,image/webp" hidden>
+   <span class="cpick" title="形状/模块填充色"><button data-cmd="fill" aria-label="填充色">填充<i id="cfill" style="background:#eef2f8"></i></button><input type="color" id="rfill" value="#eef2f8" list="pal" aria-label="选择填充色"></span>
+   <span class="cpick" title="边框颜色"><button data-cmd="line" aria-label="边框色">边框<i id="cline" style="background:#0f2d69"></i></button><input type="color" id="rline" value="#0f2d69" list="pal" aria-label="选择边框色"></span>
+   <button data-cmd="front" title="置于顶层">置顶</button><button data-cmd="back" title="置于底层">置底</button><button data-cmd="del" title="删除所选（Delete）">删除</button>
+   <datalist id="pal"><option>#0f2d69</option><option>#e60012</option><option>#1a1a1a</option><option>#ffffff</option><option>#f5b700</option><option>#eef2f8</option><option>#bfbfbf</option><option>#ffe500</option><option>#1d7a4c</option><option>#2f80ff</option></datalist>
+  </div>
+  <div id="canvas">
+   <div id="frame" class="edit">
+    <div class="layer" id="after"></div>
+    <div class="layer" id="before" hidden></div>
+    <div id="split" hidden><i>‹›</i></div>
+    <span class="tag" id="tagb" hidden style="left:10px">修改前</span>
+    <span class="tag" id="taga" hidden style="right:10px">修改后</span>
+    <div id="hl"></div><div id="rb"></div>
+    <div id="pins"></div>
+   </div>
+   <div id="ask">
+    <div id="askmsg"><svg class="spark" viewBox="0 0 24 24" fill="#f5b700"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg><span class="t" id="askt"></span><span id="askbtns"></span></div>
+    <form id="askbox">
+     <svg class="spark" viewBox="0 0 24 24" fill="#f5b700"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg>
+     <input id="askin" autocomplete="off" placeholder="告诉 AI 这一页怎么改…">
+     <button id="asksend" type="submit">修改</button>
+    </form>
+    <div id="chips"></div>
+   </div>
+  </div>
+ </main>
+ <aside id="side">
+  <nav id="tabs">
+   <button data-tab="looks" class="on">版式</button>
+   <button data-tab="edit">编辑</button>
+   <button data-tab="notes">批注</button>
+   <button data-tab="lint">体检</button>
+   <button data-tab="talk">讲稿</button>
+  </nav>
+  <div id="panel"></div>
+ </aside>
+</div>
+
+<div id="pop" role="dialog" aria-label="添加批注">
+ <div class="who" id="popwho"></div>
+ <textarea id="poptx" placeholder="例如：图片不清楚，换成能看出密度分布的图"></textarea>
+ <div class="chips" id="popchips"></div>
+ <div class="row"><button id="popcancel">取消</button><button id="popok" class="pri">添加批注</button></div>
+ <label style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="autoai" style="width:auto"> 添加后立即交给 AI 修改</label>
+</div>
+
+<div class="ov" id="ovstory"><div class="card">
+ <div class="row" style="justify-content:space-between"><div style="flex:1"><h2>故事线</h2><div class="muted">按章节排列每页的关键句和结论条，检查起承转合是否连贯、是否一页一个主题。</div></div>
+ <div style="flex:none" class="row"><button id="storyai" class="pri">让 AI 检查逻辑线</button><button id="storyclose">关闭</button></div></div>
+ <div id="storymsg" class="muted" style="margin-top:8px"></div>
+ <div class="story" id="storycols"></div>
+</div></div>
+
+<div class="ov" id="ovimport"><div class="card" style="width:min(640px,100%)">
+ <h2>导入或新建</h2>
+ <div class="muted">导入 research-report-ppt skill 输出的 deck.json，或粘贴论文摘要、要点、汇报主题，让 AI 起草一份新稿。</div>
+ <label for="impfile">导入 deck.json</label><input type="file" id="impfile" accept=".json,application/json">
+ <label for="drafttx">让 AI 起草（粘贴摘要、要点或主题）</label>
+ <textarea id="drafttx" rows="6" placeholder="例如：论文摘要全文，或“固态电池硫化物电解质研究现状”"></textarea>
+ <div class="muted" style="margin-top:6px">工作台里的 AI 不联网检索；需要按主题检索文献时，请在 AI 助手里用 research-report-ppt skill 生成 deck.json 再导入。</div>
+ <div class="row" style="margin-top:12px"><button id="impdemo">恢复示例稿</button><button id="impcopy">复制当前 JSON</button><button id="impsavejson">下载 JSON</button><button id="draftgo" class="pri">起草新稿</button><button id="impclose">关闭</button></div>
+ <div id="impmsg" class="muted" style="margin-top:8px"></div>
+</div></div>
+
+<div id="show" tabindex="-1"></div>
+<div id="toast" role="status"></div>
+<div id="measure" aria-hidden="true"></div>
+
+<script src="lib/pptxgen.bundle.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
