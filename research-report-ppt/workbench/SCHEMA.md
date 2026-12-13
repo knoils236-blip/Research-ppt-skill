@@ -21,7 +21,8 @@ python <skill目录>/workbench/serve.py <输出目录>/deck.json --no-browser
 
 ```json
 {
-  "meta": {"title": "汇报题目", "school": "XX大学", "kind": "文献汇报", "reporter": "张三", "date": "2026/12/12", "logo": "素材id或空"},
+  "meta": {"title": "汇报题目", "school": "XX大学", "kind": "文献汇报", "reporter": "张三", "date": "2026/12/12", "logo": "素材id或空",
+           "style": "navy 或 blue", "label": "答辩PPT", "field": "研究方向"},
   "chapters": ["研究背景与关键问题", "研究思路与方法", "结果与分析", "总结与展望"],
   "assets": {"f1": {"src": "fig/f1.jpg", "cap": "图1 ……（写清这张图说明了什么）"}},
   "slides": [ ... ],
@@ -30,6 +31,9 @@ python <skill目录>/workbench/serve.py <输出目录>/deck.json --no-browser
 }
 ```
 
+- `meta.style` 选择版式风格：
+  - `navy`：藏青学术风，是默认值。
+  - `blue`：蓝色答辩风。页眉显示“节号 + 页面标题”，右侧写 `meta.label`；封面和致谢页用 `defense` 版式；封面显示 `meta.field`（研究方向）。
 - `assets.src` 是相对 `deck.json` 所在目录的路径。也可以用 `data:` URL，但会让文件很大，不推荐。
 - 图片请用 PDF 原图或 200–300 dpi 的裁图。
 
@@ -39,9 +43,9 @@ python <skill目录>/workbench/serve.py <输出目录>/deck.json --no-browser
 
 | type | 字段 |
 |---|---|
-| `cover` | `layout`: `band` / `left` / `top` / `minimal` |
+| `cover` | `layout`: `band` / `defense`（蓝色答辩风）/ `left` / `top` / `minimal` |
 | `outline` | `cur`: 当前章节序号；`layout`: `boxes` / `cards` / `line` / `split` |
-| `ending` | `layout`: `classic` / `band` / `split` / `minimal` |
+| `ending` | `layout`: `classic` / `defense`（蓝色答辩风）/ `band` / `split` / `minimal` |
 | `content` | 见下 |
 
 内容页的结构如下：
@@ -53,6 +57,10 @@ python <skill目录>/workbench/serve.py <输出目录>/deck.json --no-browser
  "bar": "底部结论条，可空", "talk": "本页讲稿"}
 ```
 
+- `title`：蓝色答辩风的页面标题，页眉显示为“1.1 研究背景”这种形式，节号会自动编排。不写时用章节名。
+- 蓝色答辩风的 `summary` 有两种显示方式：
+  - `key` 为空时，显示成红字关键句条；
+  - `key` 写成“内容一”这类文字时，显示成蓝色标题条，形如“内容一：标题”，标题为黄字。
 - `layout` 决定模块怎么排：`row` 并列、`mainL` 左主右次、`mainR` 右主左次、`stack` 上一下多、`grid` 双列。
 - `links[k]` 等于 1 时，在模块 k 和 k+1 之间画红色箭头。只有原文里确实有先后、输入或验证关系时才能画。
 
@@ -69,6 +77,7 @@ python <skill目录>/workbench/serve.py <输出目录>/deck.json --no-browser
 | `steps` + `links` + `dir: "v"` | 因果链或流程，`links` 写在箭头上的连接词 |
 | `badges` + `nonum` | 编号要点 |
 | `flow` | `{stages: [{label, loop?, steps: [{t, d, fig?}]}], links: []}`，画论文真实的多阶段流程和迭代回路 |
+| `rows` | 三行式：`[{tag: "核心目标", text}, {tag: "研究内容", fig?, items}, {tag: "预期成果", text, hot: true}]`，用于答辩的研究内容页，`hot` 表示红色标签。用 rows 的模块不需要 `title` |
 | `style: "tab"` | 页签式标题 |
 | `hl: true` | 红框强调这个模块 |
 

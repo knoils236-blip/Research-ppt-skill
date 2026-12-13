@@ -228,7 +228,17 @@ function setP(slide, path, v) {
 
 // ---------------- 渲染幻灯片 ----------------
 const T = (path, cls, text, extra) => `<div class="${cls}" data-t="${path}" data-x="text"${extra || ''}>${rt(text)}</div>`;
+const isBlue = () => !!(D && D.meta && D.meta.style === 'blue');
+function secNo(s) {
+  let k = 0;
+  for (const x of D.slides) { if (x.type === 'content' && x.ch === s.ch) k++; if (x === s || (x.id && x.id === s.id)) break; }
+  return (s.ch + 1) + '.' + Math.max(1, k);
+}
 function header(s, i) {
+  if (isBlue()) {
+    const title = s.type === 'outline' ? '汇报提纲' : `${secNo(s)}  ${s.title || D.chapters[s.ch] || ''}`;
+    return `<div class="a" data-x="box" style="left:8px;top:10px;width:39px;height:40px;background:var(--nv)"></div><div class="a" data-x="box" style="left:27px;top:30px;width:27px;height:28px;background:#fff;border:1.5px solid #e7e6e6"></div><div class="a hdb" data-x="text"${s.type === 'content' ? ' data-t="title"' : ''}>${rt(title)}</div><div class="a hdr" data-x="text">${rt(D.meta.label || '答辩PPT')}</div><div class="a pgb" data-x="text">${i + 1}</div><div class="a lnb" data-x="box"></div>`;
+  }
   const title = s.type === 'outline' ? '汇报提纲' : (CN[s.ch] || '') + '、' + (D.chapters[s.ch] || '');
   return `<div class="a hd" data-x="text">${rt(title)}</div><div class="a pg" data-x="text">${i + 1}</div><div class="a l1" data-x="box"></div><div class="a l2" data-x="box"></div>`;
 }
@@ -270,9 +280,21 @@ function flowHTML(p, base) {
     return row + lk;
   }).join('')}</div>`;
 }
+function rowsPanel(p, k, r) {
+  const base = 'panels.' + k;
+  const rows = (p.rows || []).map((w, j) => {
+    const b = `${base}.rows.${j}`, big = !!(w.fig || (w.items && w.items.length > 1));
+    const txt = w.text ? `<div class="it"><span class="mk tri" data-x="shape" data-s="tri"></span><span class="rtx" data-x="text" data-t="${b}.text">${rt(w.text)}</span></div>` : '';
+    const its = (w.items || []).map((t, q) => `<div class="it"><span class="mk" data-x="shape" data-s="sq"></span><span class="tx" data-x="text" data-t="${b}.items.${q}">${rt(t)}</span></div>`).join('');
+    const fig = w.fig && figSrc(w.fig) ? `<div class="fig" data-t="${b}.fig"><img src="${esc(figSrc(w.fig))}" alt="${esc((D.assets[w.fig] || {}).cap || '')}" data-x="img"></div>` : '';
+    return `<div class="rw${big ? ' big' : ''}${w.hot ? ' hot' : ''}"><div class="rtag" data-x="bt" data-t="${b}.tag">${rt(w.tag || '')}</div><div class="rbody" data-x="box" data-t="${b}">${fig}<div class="rcol">${txt}${its}</div></div></div>`;
+  }).join('');
+  return `<div class="a pn bare" data-x="box" data-t="${base}" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px"><div class="rows">${rows}</div></div>`;
+}
 function panelHTML(p, k, r) {
   const base = 'panels.' + k;
   const wide = r.w / r.h > 1.9;
+  if (p.rows) return rowsPanel(p, k, r);
   const hasMain = p.fig || p.table || p.kpis || p.steps || p.badges || p.flow;
   let main = '';
   if (p.table) main += tableHTML(p, base);
@@ -290,13 +312,13 @@ function panelHTML(p, k, r) {
 
 const LAYOUTS = {
   content: [['row', '并列等分'], ['mainL', '左主右次'], ['mainR', '右主左次'], ['stack', '上下分区'], ['grid', '双列网格']],
-  cover: [['band', '通栏标题'], ['left', '左侧色块'], ['top', '上半色块'], ['minimal', '留白极简']],
+  cover: [['band', '通栏标题'], ['defense', '答辩通栏'], ['left', '左侧色块'], ['top', '上半色块'], ['minimal', '留白极简']],
   outline: [['boxes', '方框列表'], ['cards', '横排卡片'], ['line', '时间轴'], ['split', '左右分栏']],
-  ending: [['classic', '经典致谢'], ['band', '通栏致谢'], ['split', '左右分栏'], ['minimal', '留白极简']]
+  ending: [['classic', '经典致谢'], ['defense', '答辩卡片'], ['band', '通栏致谢'], ['split', '左右分栏'], ['minimal', '留白极简']]
 };
 function rects(s) {
   const n = (s.panels || []).length; if (!n) return [];
-  const top = s.summary && s.summary.text ? 168 : 104, bot = s.bar ? 650 : 704;
+  const bl = isBlue(), top = s.summary && s.summary.text ? (bl ? 156 : 168) : (bl ? 84 : 104), bot = s.bar ? (bl ? 654 : 650) : 704;
   const tabOff = (s.panels || []).some(p => p.style === 'tab') ? 18 : 0;
   const X = 32, Wd = W - 64, Y = top + tabOff, Hh = bot - top - tabOff;
   const L = s.layout || 'row', out = [];
@@ -324,40 +346,45 @@ function rects(s) {
 }
 function contentHTML(s, i) {
   let h = header(s, i);
-  if (s.summary && s.summary.text) h += `<div class="a sum" data-x="box"></div><div class="a dia" data-x="shape" data-s="dia"></div><div class="a sumt" data-x="text" data-t="summary"><span class="r" style="color:#e60012" data-t="summary.key">${rt(s.summary.key || '关键词')}</span><span class="r" style="color:#e60012">：</span><span class="r" data-t="summary.text">${rt(s.summary.text)}</span></div>`;
+  const sk = s.summary && pt(s.summary.key || '').trim();
+  if (s.summary && s.summary.text && isBlue() && sk && sk !== '关键词') h += `<div class="a" data-x="box" style="left:0;top:84px;width:1280px;height:56px;background:var(--nv)"></div><div class="a chev" data-x="shape" data-s="chev" style="left:22px;top:95px;background:#fff"></div><div class="a chev" data-x="shape" data-s="chev" style="left:46px;top:95px;background:#fff"></div><div class="a sumt" data-x="text" data-t="summary" style="left:84px;right:40px;top:84px;height:56px;justify-content:flex-start;font-size:26px"><span class="r" style="color:#fff" data-t="summary.key">${rt(s.summary.key)}</span><span class="r" style="color:#fff">：</span><span class="r" style="color:#ffff00" data-t="summary.text">${rt(s.summary.text)}</span></div>`;
+  else if (s.summary && s.summary.text && isBlue()) h += `<div class="a sum" data-x="box" style="top:84px;height:56px"></div><div class="a sumt" data-x="text" data-t="summary.text" style="top:84px;height:56px">${rt(s.summary.text)}</div>`;
+  else if (s.summary && s.summary.text) h += `<div class="a sum" data-x="box"></div><div class="a dia" data-x="shape" data-s="dia"></div><div class="a sumt" data-x="text" data-t="summary"><span class="r" style="color:var(--rd)" data-t="summary.key">${rt(s.summary.key || '关键词')}</span><span class="r" style="color:var(--rd)">：</span><span class="r" data-t="summary.text">${rt(s.summary.text)}</span></div>`;
   const rs = rects(s).map((r, k) => (s.pos && s.pos['panels.' + k]) || r);
   (s.panels || []).forEach((p, k) => { h += panelHTML(p, k, rs[k]); });
   if ((s.layout || 'row') === 'row' && s.links) rs.forEach((r, k) => {
     if (k < rs.length - 1 && s.links[k]) { const gx = r.x + r.w + 12; h += `<div class="a chev" data-x="shape" data-s="chev" style="left:${gx}px;top:${r.y + r.h / 2 - 17}px"></div>`; }
   });
-  if (s.bar) h += `<div class="a bar" data-x="bt" data-t="bar">${rt(s.bar)}</div>`;
+  if (s.bar && isBlue()) h += `<div class="a bln" data-x="box" style="left:60px;top:692px;width:150px"></div><div class="a bdec" data-x="shape" data-s="para" style="left:212px;top:678px"></div><div class="a bdec" data-x="shape" data-s="para" style="left:236px;top:684px;height:20px;width:13px"></div><div class="a bar" data-x="bt" data-t="bar">${rt(s.bar)}</div><div class="a bdec" data-x="shape" data-s="para" style="left:1031px;top:684px;height:20px;width:13px"></div><div class="a bdec" data-x="shape" data-s="para" style="left:1050px;top:678px"></div><div class="a bln" data-x="box" style="left:1070px;top:692px;width:150px"></div>`;
+  else if (s.bar) h += `<div class="a bar" data-x="bt" data-t="bar">${rt(s.bar)}</div>`;
   return h;
 }
 function coverHTML(s) {
   const m = D.meta, L = s.layout || 'band';
   const logo = (x, y, sz) => m.logo && figSrc(m.logo) ? `<img class="a" src="${esc(figSrc(m.logo))}" alt="校徽" data-x="img" style="left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;object-fit:contain">`
     : `<div class="a" data-x="bt" style="left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;border:2px dashed #bfbfbf;border-radius:50%;color:#9a9a9a;font-size:18px;display:flex;align-items:center;justify-content:center" data-s="oval">校徽</div>`;
-  const tline = (x, y, w, h, color, size, al) => `<div class="a" data-x="text" data-t="@meta.title" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;color:${color};font-size:${size}px;display:flex;align-items:center;justify-content:${al === 'l' ? 'flex-start' : 'center'};text-align:${al === 'l' ? 'left' : 'center'};line-height:1.25">${rt(m.title)}</div>`;
+  const tline = (x, y, w, h, color, size, al) => `<div class="a cvt" data-x="text" data-t="@meta.title" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;color:${color};font-size:${size}px;display:flex;align-items:center;justify-content:${al === 'l' ? 'flex-start' : 'center'};text-align:${al === 'l' ? 'left' : 'center'};line-height:1.25">${rt(m.title)}</div>`;
   const who = (x, y, w, al, color) => `<div class="a" data-x="text" data-t="@meta.reporter" style="left:${x}px;top:${y}px;width:${w}px;height:40px;font-size:28px;color:${color};text-align:${al};display:flex;align-items:center;justify-content:${al === 'left' ? 'flex-start' : 'center'}">汇报人：${rt(m.reporter)}</div><div class="a" data-x="text" data-t="@meta.date" style="left:${x}px;top:${y + 50}px;width:${w}px;height:40px;font-size:28px;color:${color};text-align:${al};display:flex;align-items:center;justify-content:${al === 'left' ? 'flex-start' : 'center'}">日期：${rt(m.date)}</div>`;
-  const kind = (x, y, w, al) => `<div class="a" data-x="text" data-t="@meta.kind" style="left:${x}px;top:${y}px;width:${w}px;height:64px;font-size:46px;color:#e60012;text-align:${al};display:flex;align-items:center;justify-content:${al === 'left' ? 'flex-start' : 'center'}">${rt(m.kind)}</div>`;
+  const kind = (x, y, w, al) => `<div class="a" data-x="text" data-t="@meta.kind" style="left:${x}px;top:${y}px;width:${w}px;height:64px;font-size:46px;color:var(--rd);text-align:${al};display:flex;align-items:center;justify-content:${al === 'left' ? 'flex-start' : 'center'}">${rt(m.kind)}</div>`;
   const school = (x, y, w, color, size, al) => `<div class="a" data-x="text" data-t="@meta.school" style="left:${x}px;top:${y}px;width:${w}px;height:70px;font-size:${size}px;color:${color};display:flex;align-items:center;justify-content:${al || 'flex-start'}">${rt(m.school)}</div>`;
-  if (L === 'left') return `<div class="a" data-x="box" style="left:0;top:0;width:560px;height:720px;background:#0f2d69"></div>${logo(48, 48, 96)}${school(160, 60, 380, '#fff', 34)}${tline(48, 230, 470, 260, '#fff', 42, 'l')}<div class="a" data-x="box" style="left:48px;top:520px;width:120px;height:6px;background:#e60012"></div>${kind(630, 230, 600, 'left')}${who(630, 360, 600, 'left', '#0f2d69')}`;
-  if (L === 'top') return `<div class="a" data-x="box" style="left:0;top:0;width:1280px;height:400px;background:#0f2d69"></div>${logo(60, 44, 90)}${school(166, 54, 600, '#fff', 34)}${tline(60, 160, 1160, 200, '#fff', 46, 'l')}<div class="a" data-x="box" style="left:60px;top:400px;width:220px;height:8px;background:#e60012"></div>${kind(60, 460, 600, 'left')}${who(60, 560, 700, 'left', '#0f2d69')}`;
-  if (L === 'minimal') return `${logo(60, 46, 70)}${school(144, 46, 600, '#0f2d69', 28)}<div class="a" data-x="box" style="left:60px;top:150px;width:1160px;height:2px;background:#0f2d69"></div>${tline(60, 190, 1160, 210, '#0f2d69', 52, 'l')}<div class="a" data-x="box" style="left:60px;top:420px;width:140px;height:6px;background:#e60012"></div>${kind(60, 460, 600, 'left')}${who(60, 560, 700, 'left', '#1a1a1a')}`;
-  return `${logo(410, 40, 110)}${school(540, 60, 500, '#0f2d69', 46)}<div class="a" data-x="box" style="left:0;top:200px;width:1280px;height:190px;background:#0f2d69"></div>${tline(60, 200, 1160, 190, '#fff', 46, 'c')}${kind(340, 420, 600, 'center')}${who(340, 520, 600, 'center', '#0f2d69')}`;
+  if (L === 'defense') return `<div class="a" data-x="text" data-t="@meta.school" style="left:140px;top:22px;width:1000px;height:84px;font-size:62px;color:var(--nv);display:flex;align-items:center;justify-content:center;letter-spacing:.35em">${rt(m.school)}</div><div class="a" data-x="box" style="left:0;top:131px;width:1280px;height:372px;background:var(--nv)"></div>${tline(30, 175, 1220, 190, '#fff', m.title && pt(m.title).length > 16 ? 60 : 72, 'c')}${kind(340, 382, 600, 'center')}<div class="a" data-x="text" data-t="@meta.reporter" style="left:240px;top:512px;width:800px;height:52px;font-size:40px;color:var(--nv);display:flex;align-items:center;justify-content:center">汇报人：${esc(m.reporter)}</div><div class="a" data-x="box" style="left:337px;top:570px;width:606px;height:16px;background:#bcd3ea"></div><div class="a" data-x="box" style="left:337px;top:586px;width:606px;height:118px;background:#fff;border:2px solid #e7e6e6"></div>${m.field ? `<div class="a" data-x="text" data-t="@meta.field" style="left:337px;top:596px;width:606px;height:46px;font-size:30px;display:flex;align-items:center;justify-content:center">研究方向：${esc(m.field)}</div>` : ''}<div class="a" data-x="text" data-t="@meta.date" style="left:337px;top:${m.field ? 646 : 620}px;width:606px;height:46px;font-size:30px;display:flex;align-items:center;justify-content:center">${esc(m.date)}</div>`;
+  if (L === 'left') return `<div class="a" data-x="box" style="left:0;top:0;width:560px;height:720px;background:var(--nv)"></div>${logo(48, 48, 96)}${school(160, 60, 380, '#fff', 34)}${tline(48, 230, 470, 260, '#fff', 42, 'l')}<div class="a" data-x="box" style="left:48px;top:520px;width:120px;height:6px;background:var(--rd)"></div>${kind(630, 230, 600, 'left')}${who(630, 360, 600, 'left', 'var(--nv)')}`;
+  if (L === 'top') return `<div class="a" data-x="box" style="left:0;top:0;width:1280px;height:400px;background:var(--nv)"></div>${logo(60, 44, 90)}${school(166, 54, 600, '#fff', 34)}${tline(60, 160, 1160, 200, '#fff', 46, 'l')}<div class="a" data-x="box" style="left:60px;top:400px;width:220px;height:8px;background:var(--rd)"></div>${kind(60, 460, 600, 'left')}${who(60, 560, 700, 'left', 'var(--nv)')}`;
+  if (L === 'minimal') return `${logo(60, 46, 70)}${school(144, 46, 600, 'var(--nv)', 28)}<div class="a" data-x="box" style="left:60px;top:150px;width:1160px;height:2px;background:var(--nv)"></div>${tline(60, 190, 1160, 210, 'var(--nv)', 52, 'l')}<div class="a" data-x="box" style="left:60px;top:420px;width:140px;height:6px;background:var(--rd)"></div>${kind(60, 460, 600, 'left')}${who(60, 560, 700, 'left', '#1a1a1a')}`;
+  return `${logo(410, 40, 110)}${school(540, 60, 500, 'var(--nv)', 46)}<div class="a" data-x="box" style="left:0;top:200px;width:1280px;height:190px;background:var(--nv)"></div>${tline(60, 200, 1160, 190, '#fff', 46, 'c')}${kind(340, 420, 600, 'center')}${who(340, 520, 600, 'center', 'var(--nv)')}`;
 }
 function outlineHTML(s, i) {
   const L = s.layout || 'boxes', ch = D.chapters, n = ch.length;
-  const col = k => k === s.cur ? '#e60012' : '#0f2d69';
+  const col = k => k === s.cur ? 'var(--rd)' : 'var(--nv)';
   let h = header(s, i);
   if (L === 'cards') {
     const gw = (1216 - (n - 1) * 20) / n;
-    ch.forEach((c, k) => { const x = 32 + k * (gw + 20); h += `<div class="a" data-x="box" style="left:${x}px;top:190px;width:${gw}px;height:400px;background:${k === s.cur ? '#fff' : '#eef2f8'};border:${k === s.cur ? '3px solid #e60012' : '1.5px solid #bfbfbf'}"></div><div class="a" data-x="text" style="left:${x}px;top:230px;width:${gw}px;height:110px;font-size:84px;color:${col(k)};display:flex;align-items:center;justify-content:center">${CN[k]}</div><div class="a" data-x="text" data-t="@chapters.${k}" style="left:${x + 20}px;top:380px;width:${gw - 40}px;height:150px;font-size:30px;color:${col(k)};display:flex;align-items:center;justify-content:center;text-align:center">${rt(c)}</div>`; });
+    ch.forEach((c, k) => { const x = 32 + k * (gw + 20); h += `<div class="a" data-x="box" style="left:${x}px;top:190px;width:${gw}px;height:400px;background:${k === s.cur ? '#fff' : 'var(--lt)'};border:${k === s.cur ? '3px solid var(--rd)' : '1.5px solid #bfbfbf'}"></div><div class="a" data-x="text" style="left:${x}px;top:230px;width:${gw}px;height:110px;font-size:84px;color:${col(k)};display:flex;align-items:center;justify-content:center">${CN[k]}</div><div class="a" data-x="text" data-t="@chapters.${k}" style="left:${x + 20}px;top:380px;width:${gw - 40}px;height:150px;font-size:30px;color:${col(k)};display:flex;align-items:center;justify-content:center;text-align:center">${rt(c)}</div>`; });
   } else if (L === 'line') {
-    h += `<div class="a" data-x="box" style="left:80px;top:378px;width:1120px;height:4px;background:#0f2d69"></div>`;
+    h += `<div class="a" data-x="box" style="left:80px;top:378px;width:1120px;height:4px;background:var(--nv)"></div>`;
     ch.forEach((c, k) => { const x = 80 + (n === 1 ? 560 : k * 1120 / (n - 1)); h += `<div class="a" data-x="bt" data-s="oval" style="left:${x - 40}px;top:340px;width:80px;height:80px;border-radius:50%;background:${col(k)};color:#fff;font-size:34px;display:flex;align-items:center;justify-content:center">${CN[k]}</div><div class="a" data-x="text" data-t="@chapters.${k}" style="left:${x - 130}px;top:${k % 2 ? 440 : 190}px;width:260px;height:120px;font-size:27px;color:${col(k)};display:flex;align-items:${k % 2 ? 'flex-start' : 'flex-end'};justify-content:center;text-align:center">${rt(c)}</div>`; });
   } else if (L === 'split') {
-    h = `<div class="a" data-x="box" style="left:0;top:0;width:400px;height:720px;background:#0f2d69"></div><div class="a vt" data-x="text" style="left:0;top:0;width:400px;height:720px;color:#fff;font-size:64px;display:flex;align-items:center;justify-content:center;text-align:center">汇报\n提纲</div><div class="a pg" data-x="text">${i + 1}</div>`;
+    h = `<div class="a" data-x="box" style="left:0;top:0;width:400px;height:720px;background:var(--nv)"></div><div class="a vt" data-x="text" style="left:0;top:0;width:400px;height:720px;color:#fff;font-size:64px;display:flex;align-items:center;justify-content:center;text-align:center">汇报\n提纲</div><div class="a pg" data-x="text">${i + 1}</div>`;
     const gh = Math.min(110, 560 / n);
     ch.forEach((c, k) => { const y = 360 - n * gh / 2 + k * gh; h += `<div class="a" data-x="text" style="left:470px;top:${y}px;width:110px;height:${gh}px;font-size:54px;color:${col(k)};display:flex;align-items:center">${String(k + 1).padStart(2, '0')}</div><div class="a" data-x="text" data-t="@chapters.${k}" style="left:590px;top:${y}px;width:620px;height:${gh}px;font-size:34px;color:${col(k)};display:flex;align-items:center;border-bottom:1.5px solid #bfbfbf">${rt(c)}</div>`; });
   } else {
@@ -370,15 +397,16 @@ function endingHTML(s) {
   const m = D.meta, L = s.layout || 'classic';
   const thanks = (x, y, w, color, size) => `<div class="a" data-x="text" style="left:${x}px;top:${y}px;width:${w}px;height:${size * 1.4}px;font-size:${size}px;color:${color};display:flex;align-items:center;justify-content:center">谢谢！</div><div class="a" data-x="text" style="left:${x}px;top:${y + size * 1.5}px;width:${w}px;height:${size * 1.4}px;font-size:${size}px;color:${color};display:flex;align-items:center;justify-content:center">敬请批评指正！</div>`;
   const by = (x, y, w, color, al) => `<div class="a" data-x="text" style="left:${x}px;top:${y}px;width:${w}px;height:40px;font-size:24px;color:${color};display:flex;align-items:center;justify-content:${al}">主要完成人：${rt(m.reporter)}</div><div class="a" data-x="text" style="left:${x}px;top:${y + 42}px;width:${w}px;height:40px;font-size:24px;color:${color};display:flex;align-items:center;justify-content:${al}">完成单位：${rt(m.school)}</div>`;
-  if (L === 'band') return `<div class="a" data-x="box" style="left:0;top:210px;width:1280px;height:300px;background:#0f2d69"></div>${thanks(0, 236, 1280, '#fff', 84)}<div class="a" data-x="text" data-t="@meta.title" style="left:60px;top:90px;width:1160px;height:60px;font-size:28px;color:#e60012;display:flex;align-items:center;justify-content:center">${rt(m.title)}</div>${by(0, 560, 1280, '#0f2d69', 'center')}`;
-  if (L === 'split') return `<div class="a" data-x="box" style="left:0;top:0;width:640px;height:720px;background:#0f2d69"></div>${thanks(0, 190, 640, '#fff', 76)}<div class="a" data-x="text" data-t="@meta.title" style="left:700px;top:200px;width:520px;height:180px;font-size:34px;color:#0f2d69;display:flex;align-items:center;line-height:1.3">${rt(m.title)}</div><div class="a" data-x="box" style="left:700px;top:400px;width:120px;height:6px;background:#e60012"></div>${by(700, 440, 520, '#1a1a1a', 'flex-start')}`;
-  if (L === 'minimal') return `${thanks(0, 170, 1280, '#0f2d69', 90)}<div class="a" data-x="box" style="left:440px;top:470px;width:400px;height:3px;background:#e60012"></div>${by(0, 500, 1280, '#1a1a1a', 'center')}`;
-  return `<div class="a" data-x="box" style="left:0;top:34px;width:1280px;height:54px;background:#eef2f8"></div><div class="a" data-x="box" style="left:0;top:34px;width:24px;height:54px;background:#0f2d69"></div><div class="a" data-x="text" data-t="@meta.title" style="left:40px;top:34px;width:980px;height:54px;font-size:23px;color:#e60012;display:flex;align-items:center">${rt(m.title)}</div><div class="a" data-x="text" data-t="@meta.kind" style="left:1040px;top:34px;width:210px;height:54px;font-size:23px;color:#0f2d69;display:flex;align-items:center;justify-content:flex-end">${rt(m.kind)}</div><div class="a" data-x="box" style="left:115px;top:120px;width:1050px;height:456px;border:2px solid #d9d9d9;background:#fff"></div>${thanks(115, 150, 1050, '#0f2d69', 84)}<div class="a" data-x="box" style="left:210px;top:456px;width:860px;height:3px;background:#0f2d69"></div><div class="a" data-x="box" style="left:0;top:610px;width:1280px;height:110px;background:#0f2d69"></div>${by(0, 616, 1280, '#fff', 'center')}`;
+  if (L === 'band') return `<div class="a" data-x="box" style="left:0;top:210px;width:1280px;height:300px;background:var(--nv)"></div>${thanks(0, 236, 1280, '#fff', 84)}<div class="a" data-x="text" data-t="@meta.title" style="left:60px;top:90px;width:1160px;height:60px;font-size:28px;color:var(--rd);display:flex;align-items:center;justify-content:center">${rt(m.title)}</div>${by(0, 560, 1280, 'var(--nv)', 'center')}`;
+  if (L === 'split') return `<div class="a" data-x="box" style="left:0;top:0;width:640px;height:720px;background:var(--nv)"></div>${thanks(0, 190, 640, '#fff', 76)}<div class="a" data-x="text" data-t="@meta.title" style="left:700px;top:200px;width:520px;height:180px;font-size:34px;color:var(--nv);display:flex;align-items:center;line-height:1.3">${rt(m.title)}</div><div class="a" data-x="box" style="left:700px;top:400px;width:120px;height:6px;background:var(--rd)"></div>${by(700, 440, 520, '#1a1a1a', 'flex-start')}`;
+  if (L === 'defense') return `<div class="a" data-x="box" style="left:0;top:45px;width:1280px;height:44px;background:var(--nv)"></div><div class="a" data-x="text" data-t="@meta.title" style="left:36px;top:45px;width:880px;height:44px;font-size:22px;color:#fff;display:flex;align-items:center;white-space:nowrap;overflow:hidden">${rt(m.title)}</div><div class="a" data-x="text" style="left:960px;top:45px;width:280px;height:44px;font-size:22px;color:#fff;display:flex;align-items:center;justify-content:flex-end">${rt(m.label || '答辩PPT')}</div><div class="a" data-x="box" style="left:72px;top:128px;width:1136px;height:466px;background:#fff;border:2px solid #e7e6e6"></div><div class="a" data-x="text" style="left:100px;top:150px;width:1080px;height:150px;font-size:112px;color:var(--dk,#0d458d);display:flex;align-items:center;justify-content:center">谢谢！</div><div class="a" data-x="text" style="left:100px;top:300px;width:1080px;height:150px;font-size:112px;color:var(--dk,#0d458d);display:flex;align-items:center;justify-content:center">敬请批评指正！</div><div class="a" data-x="box" style="left:128px;top:466px;width:1024px;height:3px;background:var(--dk,#0d458d)"></div><div class="a" data-x="text" data-t="@meta.reporter" style="left:340px;top:500px;width:600px;height:50px;font-size:28px;color:var(--dk,#0d458d);display:flex;align-items:center;justify-content:center">制作人：${esc(m.reporter)}</div><div class="a" data-x="box" style="left:0;top:640px;width:1280px;height:80px;background:var(--dk,#0d458d)"></div><div class="a" data-x="text" style="left:0;top:640px;width:1280px;height:80px;font-size:26px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.35">主要完成人：${esc(m.reporter)}<br>完成单位：${esc(m.school)}</div>`;
+  if (L === 'minimal') return `${thanks(0, 170, 1280, 'var(--nv)', 90)}<div class="a" data-x="box" style="left:440px;top:470px;width:400px;height:3px;background:var(--rd)"></div>${by(0, 500, 1280, '#1a1a1a', 'center')}`;
+  return `<div class="a" data-x="box" style="left:0;top:34px;width:1280px;height:54px;background:var(--lt)"></div><div class="a" data-x="box" style="left:0;top:34px;width:24px;height:54px;background:var(--nv)"></div><div class="a" data-x="text" data-t="@meta.title" style="left:40px;top:34px;width:980px;height:54px;font-size:23px;color:var(--rd);display:flex;align-items:center">${rt(m.title)}</div><div class="a" data-x="text" data-t="@meta.kind" style="left:1040px;top:34px;width:210px;height:54px;font-size:23px;color:var(--nv);display:flex;align-items:center;justify-content:flex-end">${rt(m.kind)}</div><div class="a" data-x="box" style="left:115px;top:120px;width:1050px;height:456px;border:2px solid #d9d9d9;background:#fff"></div>${thanks(115, 150, 1050, 'var(--nv)', 84)}<div class="a" data-x="box" style="left:210px;top:456px;width:860px;height:3px;background:var(--nv)"></div><div class="a" data-x="box" style="left:0;top:610px;width:1280px;height:110px;background:var(--nv)"></div>${by(0, 616, 1280, '#fff', 'center')}`;
 }
 function slideHTML(s, i, layout) {
   const t = layout ? Object.assign({}, s, { layout }) : s;
   const body = t.type === 'cover' ? coverHTML(t) : t.type === 'outline' ? outlineHTML(t, i) : t.type === 'ending' ? endingHTML(t) : contentHTML(t, i);
-  return `<div class="sl">${freeHTML(t, true)}${body}${freeHTML(t, false)}</div>`;
+  return `<div class="sl${isBlue() ? ' blue' : ''}">${freeHTML(t, true)}${body}${freeHTML(t, false)}</div>`;
 }
 function placeLoops(root) {
   root.querySelectorAll('.loop').forEach(lp => {
@@ -413,8 +441,8 @@ function freeHTML(s, back) {
     const g = `left:${f.x}px;top:${f.y}px;width:${f.w}px;height:${f.h}px;`, id = ` data-fe="${i}"`;
     if (f.k === 'text') return `<div class="a fe ft" data-x="text" data-t="free.${i}.html"${id} style="${g}${f.fill ? 'background:' + esc(f.fill) + ';' : ''}${f.line ? 'border:1.5px solid ' + esc(f.line) + ';' : ''}">${rt(f.html)}</div>`;
     if (f.k === 'img') return figSrc(f.fig) ? `<img class="a fe" data-x="img" data-t="free.${i}"${id} src="${esc(figSrc(f.fig))}" alt="" style="${g}object-fit:contain">` : `<div class="a fe" data-x="box" data-t="free.${i}"${id} style="${g}border:2px dashed #bfbfbf"></div>`;
-    if (f.k === 'arrow') return `<div class="a fe" data-x="shape" data-s="rarr" data-t="free.${i}"${id} style="${g}background:${esc(f.fill || '#e60012')};clip-path:polygon(0 30%,68% 30%,68% 0,100% 50%,68% 100%,68% 70%,0 70%)"></div>`;
-    if (f.k === 'line') return `<div class="a fe" data-x="box" data-t="free.${i}"${id} style="${g}background:${esc(f.fill || f.line || '#0f2d69')}"></div>`;
+    if (f.k === 'arrow') return `<div class="a fe" data-x="shape" data-s="rarr" data-t="free.${i}"${id} style="${g}background:${esc(f.fill || 'var(--rd)')};clip-path:polygon(0 30%,68% 30%,68% 0,100% 50%,68% 100%,68% 70%,0 70%)"></div>`;
+    if (f.k === 'line') return `<div class="a fe" data-x="box" data-t="free.${i}"${id} style="${g}background:${esc(f.fill || f.line || 'var(--nv)')}"></div>`;
     const rad = f.k === 'oval' ? '50%' : f.k === 'round' ? '16px' : '0';
     return `<div class="a fe" data-x="box" data-s="${f.k === 'oval' ? 'oval' : f.k === 'round' ? 'round' : ''}" data-t="free.${i}"${id} style="${g}border-radius:${rad};background:${esc(f.fill || 'transparent')};border:${f.line ? '1.5px solid ' + esc(f.line) : '0'}"></div>`;
   }).join('');
@@ -467,6 +495,7 @@ function pointsOf(p) {
   (p.kpis || []).forEach(k => o.push({ h: pt(k.l), d: pt(k.v) + (k.s ? '（' + pt(k.s) + '）' : ''), kpi: k }));
   if (p.table && p.table.rows && p.table.rows.length > 1) p.table.rows.slice(1).forEach(r => o.push({ h: pt(r[0]), d: r.slice(1).map(pt).join(' / ') }));
   if (p.flow) p.flow.stages.forEach(g => (g.steps || []).forEach(x => o.push({ h: pt(x.t), d: pt(x.d) })));
+  (p.rows || []).forEach(w => { if (w.text) o.push({ h: pt(w.tag), d: pt(w.text) }); (w.items || []).forEach(t => o.push({ h: '', d: pt(t) })); });
   if (p.note) o.push({ h: '', d: pt(p.note) });
   return o;
 }
@@ -475,7 +504,7 @@ function contentOf(s) { const o = {}; ['layout', 'panels', 'widths', 'links', 'b
 function exprs(s) {
   if (s.type !== 'content') return [];
   const P = s.panels || [], figs = [];
-  P.forEach(p => { if (p.fig) figs.push({ fig: p.fig, title: pt(p.title) }); if (p.flow) p.flow.stages.forEach(g => (g.steps || []).forEach(x => { if (x.fig) figs.push({ fig: x.fig, title: pt(x.t) }); })); });
+  P.forEach(p => { (p.rows || []).forEach(w => { if (w.fig) figs.push({ fig: w.fig, title: pt(w.tag) }); }); if (p.fig) figs.push({ fig: p.fig, title: pt(p.title) }); if (p.flow) p.flow.stages.forEach(g => (g.steps || []).forEach(x => { if (x.fig) figs.push({ fig: x.fig, title: pt(x.t) }); })); });
   const groups = P.map(p => ({ title: pt(p.title), pts: pointsOf(p) })).filter(g => g.pts.length);
   const all = groups.flatMap(g => g.pts), out = [];
   const fp = f => ({ title: f.title || '图', fig: f.fig });
@@ -760,6 +789,7 @@ function editPane() {
   }
   if (s.type === 'content') return `<div class="sec"><h3>本页</h3>
    <label for="ech">所属章节</label><select id="ech">${D.chapters.map((c, k) => `<option value="${k}"${k === s.ch ? ' selected' : ''}>${CN[k]}、${esc(c)}</option>`).join('')}</select>
+   ${isBlue() ? `<label for="etitle">页面标题（页眉显示为“${secNo(s)} 标题”）</label><input id="etitle" value="${esc(s.title || '')}" placeholder="${esc(D.chapters[s.ch] || '')}">` : ''}
    <label for="ekey">关键句标签</label><input id="ekey" value="${esc((s.summary || {}).key || '')}">
    <label for="esum">关键句（写结论，不写标题）</label><textarea id="esum" rows="2">${esc((s.summary || {}).text || '')}</textarea>
    <label for="ebar">底部结论条（可空）</label><textarea id="ebar" rows="2">${esc(s.bar || '')}</textarea>
@@ -768,7 +798,8 @@ function editPane() {
    ${s.pos || s.st ? '<div class="row" style="margin-top:8px">' + (s.pos ? '<button id="resetallpos">恢复所有元素的默认位置</button>' : '') + (s.st ? '<button id="resetallst">清除本页所有格式</button>' : '') + '</div>' : ''}
    <button id="padd" style="margin-top:10px">新增模块</button></div><div class="muted">在画布上点选模块可以拖动、缩放，或改标题、要点和图片；上方工具栏可插入文本框、形状和图片。</div>`;
   return `<div class="sec"><h3>封面与全稿信息</h3>
-   ${[['title', '汇报题目'], ['school', '学校/单位'], ['kind', '汇报类型'], ['reporter', '汇报人'], ['date', '日期']].map(([k, n]) => `<label for="m_${k}">${n}</label><input id="m_${k}" data-m="${k}" value="${esc(D.meta[k] || '')}">`).join('')}
+   <label for="mstyle">版式风格</label><select id="mstyle"><option value="navy"${isBlue() ? '' : ' selected'}>A 藏青学术风（组会、文献、课题汇报）</option><option value="blue"${isBlue() ? ' selected' : ''}>B 蓝色答辩风（项目、开题、结题、毕业答辩）</option></select>
+   ${[['title', '汇报题目'], ['school', '学校/单位'], ['kind', '汇报类型'], ['reporter', '汇报人'], ['date', '日期']].concat(isBlue() ? [['field', '研究方向（封面）'], ['label', '页眉右侧标签']] : []).map(([k, n]) => `<label for="m_${k}">${n}</label><input id="m_${k}" data-m="${k}" value="${esc(D.meta[k] || '')}">`).join('')}
    <label for="logo">校徽图片</label><input type="file" id="logo" accept="image/png,image/jpeg,image/webp">
    <label for="chs">章节（每行一个）</label><textarea id="chs" rows="4">${esc(D.chapters.join('\n'))}</textarea></div>`;
 }
@@ -812,7 +843,7 @@ function lint() {
       red += (p.kpis || []).filter(x => x.hot).length + ((p.table && p.table.red) || []).length + (p.hl ? 1 : 0) + (p.note ? 1 : 0) + (p.steps || []).filter(x => x.hl).length;
     });
     if (red > 3) out.push({ i, r: 'red', t: null, msg: `本页有 ${red} 处红色强调` });
-    if (!(s.panels || []).some(p => p.fig || p.table || p.kpis || p.steps || p.badges || p.flow)) out.push({ i, r: 'nofig', t: null, msg: '没有图、表或结构图' });
+    if (!(s.panels || []).some(p => p.fig || p.rows || p.table || p.kpis || p.steps || p.badges || p.flow)) out.push({ i, r: 'nofig', t: null, msg: '没有图、表或结构图' });
     const sl = mount(m, s, i, 1);
     sl.querySelectorAll('.pb').forEach(pb => {
       const pn = pb.closest('.pn');
@@ -867,6 +898,7 @@ function validSlide(v, old) {
   const str = x => typeof x === 'string' ? x.slice(0, 300) : (x == null ? '' : String(x).slice(0, 300));
   s.summary = s.summary && typeof s.summary === 'object' ? { key: str(s.summary.key) || '关键词', text: str(s.summary.text) } : old.summary;
   s.bar = str(s.bar);
+  if (typeof v.title === 'string' && v.title.trim()) s.title = str(v.title); else if (old.title) s.title = old.title; else delete s.title;
   s.panels = s.panels.slice(0, 6).map(p => {
     const q = { title: str(p.title) };
     if (p.style === 'tab') q.style = 'tab'; if (p.hl) q.hl = true; if (p.nonum) q.nonum = true; if (p.marker === 'tri') q.marker = 'tri'; if (p.dir === 'v') q.dir = 'v';
@@ -876,6 +908,7 @@ function validSlide(v, old) {
     if (p.table && Array.isArray(p.table.rows) && p.table.rows.length) q.table = { rows: p.table.rows.slice(0, 12).map(r => (Array.isArray(r) ? r : []).slice(0, 7).map(str)), red: Array.isArray(p.table.red) ? p.table.red.filter(a => Array.isArray(a) && a.length === 2) : [] };
     if (Array.isArray(p.kpis) && p.kpis.length) q.kpis = p.kpis.slice(0, 4).map(k => ({ v: str(k.v), l: str(k.l), s: str(k.s), hot: !!k.hot }));
     if (Array.isArray(p.steps) && p.steps.length) { q.steps = p.steps.slice(0, 6).map(k => ({ t: str(k.t), d: str(k.d), hl: !!k.hl })); q.links = Array.isArray(p.links) ? p.links.map(str) : []; }
+    if (Array.isArray(p.rows) && p.rows.length) q.rows = p.rows.slice(0, 4).map(w => { const o = { tag: str(w.tag) }; if (w.text) o.text = str(w.text); if (Array.isArray(w.items)) o.items = w.items.slice(0, 4).map(str); if (w.fig && D.assets[w.fig]) o.fig = w.fig; if (w.hot) o.hot = true; return o; });
     if (Array.isArray(p.badges) && p.badges.length) q.badges = p.badges.slice(0, 5).map(k => ({ t: str(k.t), d: str(k.d) }));
     if (p.flow && Array.isArray(p.flow.stages)) q.flow = { stages: p.flow.stages.slice(0, 4).map(g => ({ label: str(g.label), loop: g.loop ? str(g.loop) : undefined, steps: (g.steps || []).slice(0, 5).map(k => ({ t: str(k.t), d: str(k.d), fig: k.fig && D.assets[k.fig] ? k.fig : undefined })) })), links: (p.flow.links || []).map(str) };
     return q;
@@ -1089,7 +1122,7 @@ async function exportPptx() {
     const m = $('#measure'), px = v => +(v / 96).toFixed(3), cache = {};
     for (let i = 0; i < D.slides.length; i++) {
       const s = D.slides[i], sl = mount(m, s, i, 1), O = sl.getBoundingClientRect(), slide = pptx.addSlide();
-      slide.background = { color: 'FFFFFF' };
+      slide.background = isBlue() && BGB ? { data: BGB } : { color: 'FFFFFF' };
       for (const e of sl.querySelectorAll('[data-x]')) {
         const k = e.dataset.x, r = e.getBoundingClientRect(), cs = getComputedStyle(e);
         if (!r.width || !r.height) continue;
@@ -1104,15 +1137,16 @@ async function exportPptx() {
         const fill = rgb(cs.backgroundColor), bw = parseFloat(cs.borderTopWidth) || 0, line = bw && cs.borderTopStyle !== 'none' ? rgb(cs.borderTopColor) : null;
         const shp = e.dataset.s;
         if (k === 'shape') {
-          const map = { dia: 'diamond', sq: 'rect', tri: 'triangle', chev: 'chevron', rarr: 'rightArrow', darr: 'downArrow', 'tri-up': 'triangle', oval: 'ellipse' };
+          const map = { para: 'parallelogram', dia: 'diamond', sq: 'rect', tri: 'triangle', chev: 'chevron', rarr: 'rightArrow', darr: 'downArrow', 'tri-up': 'triangle', oval: 'ellipse' };
           const o = Object.assign({}, pos);
-          if (shp === 'sq') { o.line = { color: 'E60012', width: 1.5 }; o.fill = { type: 'none' }; }
+          if (shp === 'sq' && cs.borderRadius === '50%') { slide.addShape('ellipse', Object.assign(o, { fill: { color: fill || '0070C0' }, line: { type: 'none' } })); continue; }
+          if (shp === 'sq') { o.line = { color: rgb(cs.borderTopColor) || 'E60012', width: 1.5 }; o.fill = { type: 'none' }; }
           else o.fill = { color: fill || 'E60012' };
           if (shp === 'tri') o.rotate = 90;
           slide.addShape(map[shp] || 'rect', o); continue;
         }
         if (k === 'box' || k === 'bt' || k === 'text') {
-          if (fill || line) slide.addShape(shp === 'oval' || cs.borderRadius === '50%' ? 'ellipse' : shp === 'round' ? 'roundRect' : 'rect', Object.assign({}, pos, shp === 'round' ? { rectRadius: 0.12 } : {}, { fill: fill ? { color: fill } : { type: 'none' }, line: line ? { color: line, width: Math.max(0.75, bw * 0.75) } : { type: 'none' } }));
+          if (fill || line) slide.addShape(shp === 'oval' || cs.borderRadius === '50%' ? 'ellipse' : (shp === 'round' || parseFloat(cs.borderRadius) > 2) ? 'roundRect' : 'rect', Object.assign({}, pos, (shp === 'round' || (parseFloat(cs.borderRadius) > 2 && cs.borderRadius !== '50%')) ? { rectRadius: 0.1 } : {}, { fill: fill ? { color: fill } : { type: 'none' }, line: line ? { color: line, width: Math.max(0.75, bw * 0.75) } : { type: 'none' } }));
           if (k === 'box') continue;
         }
         // 文字：逐段读取加粗、倾斜、下划线、删除线、颜色、字号、高亮、字体
@@ -1126,7 +1160,9 @@ async function exportPptx() {
         const maxFs = Math.max(...[e, ...e.querySelectorAll('span')].map(x => parseFloat(getComputedStyle(x).fontSize) || 0));
         const one = (cs.whiteSpace === 'nowrap' || r.height - ptop - pb < maxFs * 1.75) && !runs.some(x => x.options.breakLine);
         if (one) { const ex = tp.w * 0.1; tp.w = +(tp.w + ex).toFixed(3); if (align === 'center') tp.x = +(tp.x - ex / 2).toFixed(3); else if (align === 'right') tp.x = +(tp.x - ex).toFixed(3); }
-        slide.addText(runs, Object.assign(tp, { align, valign, margin: [0, 2, 0, 2], wrap: !one, paraSpaceBefore: 0, paraSpaceAfter: 0, lineSpacingMultiple: 1.0 }));
+        const glow = cs.textShadow && cs.textShadow !== 'none' ? rgb(cs.textShadow) : null;
+        if (glow) runs.forEach(x => { x.options.glow = { size: 6, opacity: 0.75, color: glow }; });
+        slide.addText(runs, Object.assign(tp, { align, valign, margin: [0, 2, 0, 2], wrap: !one || align !== 'left', paraSpaceBefore: 0, paraSpaceAfter: 0, lineSpacingMultiple: 1.0 }));
       }
       if (s.talk) slide.addNotes(s.talk);
     }
@@ -1228,6 +1264,8 @@ $('#panel').addEventListener('click', async e => {
 $('#panel').addEventListener('change', e => {
   const t = e.target, s = S(), k = sel && sel.startsWith('panels.') ? +sel.split('.')[1] : -1;
   if (t.dataset.geo) { const root = movRoot(sel); const r = getRect(root); if (!r) return; r[t.dataset.geo] = +t.value; setRect(root, r); return; }
+  if (t.id === 'mstyle') { commit(() => { D.meta.style = t.value === 'blue' ? 'blue' : 'navy'; D.slides.forEach(x => { if (x.type === 'cover') x.layout = t.value === 'blue' ? 'defense' : 'band'; if (x.type === 'ending') x.layout = t.value === 'blue' ? 'defense' : 'classic'; }); }, t.value === 'blue' ? '已换成蓝色答辩风' : '已换成藏青学术风'); return; }
+  if (t.id === 'etitle') { commit(() => { if (t.value.trim()) S().title = t.value.trim(); else delete S().title; }); return; }
   if (t.id === 'earr') { commit(() => { const x = S(); x.layout = t.value; if (x.pos) Object.keys(x.pos).forEach(p => { if (p.startsWith('panels.')) delete x.pos[p]; }); }); return; }
   if (t.id === 'autoai2') { autoAI = t.checked; try { localStorage.setItem(KEY + '-auto', autoAI ? '1' : '0'); } catch (er) {} return; }
   if (t.id === 'ptitle') commit(() => { S().panels[k].title = t.value; });
@@ -1406,7 +1444,8 @@ function arrange(cmd) {
 }
 function insertFree(k, extra) {
   if (ED) ED.finish(true);
-  const base = { text: { w: 420, h: 64, html: '双击输入文字' }, rect: { w: 260, h: 130, fill: '#eef2f8', line: '#0f2d69' }, round: { w: 260, h: 130, fill: '#eef2f8', line: '#0f2d69' }, oval: { w: 170, h: 170, fill: '#eef2f8', line: '#0f2d69' }, arrow: { w: 130, h: 46, fill: '#e60012' }, line: { w: 320, h: 3, fill: '#0f2d69' }, img: { w: 520, h: 340 } }[k];
+  const bl = isBlue(), NV = bl ? '#0070c0' : '#0f2d69', RD = bl ? '#c00000' : '#e60012', LT = bl ? '#f2f6fb' : '#eef2f8';
+  const base = { text: { w: 420, h: 64, html: '双击输入文字' }, rect: { w: 260, h: 130, fill: LT, line: NV }, round: { w: 260, h: 130, fill: LT, line: NV }, oval: { w: 170, h: 170, fill: LT, line: NV }, arrow: { w: 130, h: 46, fill: RD }, line: { w: 320, h: 3, fill: NV }, img: { w: 520, h: 340 } }[k];
   const n = (S().free || []).length;
   const f = Object.assign({ id: 'f' + Date.now().toString(36), k, x: Math.round((W - base.w) / 2) + (n % 5) * 16, y: Math.round((H - base.h) / 2) + (n % 5) * 16 }, base, extra || {});
   commit(() => { const s = S(); s.free = s.free || []; s.free.push(f); });
@@ -1476,7 +1515,19 @@ function syncRibbon() {
 }
 
 // ---------------- 启动 ----------------
+let BGB = '';
+function makeBG() {
+  try {
+    const c = document.createElement('canvas'); c.width = 1280; c.height = 720; const g = c.getContext('2d');
+    const lg = g.createLinearGradient(0, 0, 1280, 720); lg.addColorStop(0, '#eef3f9'); lg.addColorStop(0.55, '#fbfcfe'); lg.addColorStop(1, '#e8eef6'); g.fillStyle = lg; g.fillRect(0, 0, 1280, 720);
+    const poly = (pts, a) => { g.beginPath(); pts.forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fillStyle = `rgba(255,255,255,${a})`; g.fill(); };
+    poly([[0, 420], [300, 250], [520, 720], [0, 720]], 0.55); poly([[380, 0], [520, 0], [700, 720], [560, 720]], 0.45); poly([[760, 0], [1280, 0], [1280, 330], [980, 520]], 0.35);
+    const rg = g.createRadialGradient(1020, 240, 10, 1020, 240, 300); rg.addColorStop(0, 'rgba(255,255,255,.9)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = rg; g.fillRect(0, 0, 1280, 720);
+    BGB = c.toDataURL('image/jpeg', 0.9); document.documentElement.style.setProperty('--bgb', `url(${BGB})`);
+  } catch (e) {}
+}
 function initRibbon() {
+  makeBG();
   $('#rsize').innerHTML = '<option value="">字号</option>' + SIZES.map(v => `<option value="${v}">${v}</option>`).join('');
   $('#ribbon').addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
   $('#ribbon').addEventListener('click', e => {
