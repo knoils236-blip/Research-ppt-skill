@@ -105,22 +105,22 @@ const DEMO = {
           { t: '⑥ 静力求解', d: '求解位移，计算结构柔度' },
           { t: '⑦ 灵敏度与更新', d: '体积分数 30% 与密度上下限约束下更新密度' }] },
         { label: '校核', steps: [
-          { t: '⑧ 实体重构', d: '按密度场反求杆件半径，重构 Cubic 点阵', fig: 'f11' },
-          { t: '⑨ 全尺度校核', d: '静力与前六阶模态，对比三种密度方案', fig: 'f14' }] }],
+          { t: '⑧ 实体重构', d: '按密度场反求杆件半径，重构 Cubic 点阵' },
+          { t: '⑨ 全尺度校核', d: '静力与前六阶模态，对比三种密度方案' }] }],
         links: ['代理模型：Cubic 胞元的密度—本构关系，在线阶段按单元密度直接查询', '收敛后输出密度场'] } }],
       bar: '离线阶段一次性完成胞元均匀化，在线优化只查询本构，避免每轮重复求解胞元' },
     { id: 's6', type: 'content', ch: 1, layout: 'row', links: [1], summary: { key: '离线阶段', text: '对 6 类胞元共 48 个密度样本做周期均匀化，建立密度相关的等效刚度库' },
       panels: [
-        { title: '基于距离场的胞元参数化', fig: 'f1', items: ['杆件投影距离 + KS 平滑并集，构建 6 类胞元隐式几何', '改变杆件半径控制相对密度（Cubic：R = 0.5 / 1.0 / 1.5 mm）'] },
+        { title: '基于距离场的胞元参数化', fig: 'f1', items: ['杆件投影距离 + KS 平滑并集，构建 6 类胞元隐式几何', 'Cubic 杆半径取 0.5、1.0、1.5 mm'] },
         { title: '周期均匀化求等效刚度', dir: 'v', steps: [
           { t: '施加周期边界', d: '相对面节点配对' },
           { t: '6 组单位应变', d: '3 组正应变 + 3 组剪应变依次施加' },
           { t: '体积平均应力', d: '第 I 组的平均应力即刚度矩阵第 I 列' }], links: ['', ''],
-          items: ['6 类胞元 × 8 个密度 = 48 组工况；母材铝合金 E = 71.0 GPa，ν = 0.33'] }],
+          items: ['6 类胞元各取 8 个密度样本，共 48 组工况', '铝合金 E = 71.0 GPa，ν = 0.33'] }],
       bar: '' },
     { id: 's7', type: 'content', ch: 1, layout: 'mainL', summary: { key: '在线阶段', text: '30% 体积分数下最小化柔度，以密度上下限设置三种对比方案' },
       panels: [
-        { title: '设计域、边界条件与宏观网格', fig: 'f9', items: ['60×18×6 mm，左端固定，右端底部 500 N；Cubic 胞元尺寸 3 mm'] },
+        { title: '设计域与边界条件', fig: 'f9', items: ['设计域 60 × 18 × 6 mm，Cubic 胞元 3 mm', '左端固定，右端竖直向下加载 500 N'] },
         { title: '三种对比方案（体积分数均为 30%）', badges: [
           { t: '方案一 实用区间 0.1～0.8', d: '与胞元样本区间一致，主区仍保留点阵孔隙' },
           { t: '方案二 全域区间 0～1', d: '可形成近实体与近空域，作为放宽约束的对照' },
@@ -130,39 +130,34 @@ const DEMO = {
     { id: 's9', type: 'content', ch: 2, layout: 'row', summary: { key: '关键发现', text: '等效模量随相对密度非线性增长，同一密度下不同构型的差异仍然存在' },
       panels: [
         { title: '等效杨氏模量—相对密度', fig: 'f5', items: ['高密度段斜率大于低密度段：杆件截面与节点实体同步增大', '相同密度下的构型差异，是分区配置不同胞元的力学依据'] },
-        { title: '等效剪切模量—相对密度', fig: 'f6', items: ['Cubic 法向主项：1.291 → 17.374 → 53.699 GPa', 'Cubic 剪切项：0.387 → 8.021 → 17.746 GPa（ρ = 0.1、0.5、0.8）'] }],
+        { title: '等效剪切模量—相对密度', fig: 'f6', items: ['Cubic 法向主项：1.291 → 17.374 → 53.699 GPa', '剪切项：0.387 → 8.021 → 17.746 GPa', '依次对应相对密度 0.1、0.5、0.8'] }],
       bar: '轴向与剪切响应增幅不同，需用随密度变化的完整本构矩阵，而非单一系数缩放基材刚度' },
-    { id: 's10', type: 'content', ch: 2, layout: 'row', links: [1, 1], summary: { key: '关键发现', text: '不同构型的刚度衰减快慢与横向变形规律不同，单一系数无法描述' },
-      panels: [
-        { title: '证据一：模量标度拟合', table: { rows: [['构型', '特征指数', '决定系数'], ['Cubic', '1.9585', '0.9998'], ['Octahedral', '1.8295', '0.9923'], ['CBC', '1.6744', '0.9889'], ['CCS', '1.5857', '0.9861'], ['CSD', '1.5947', '0.9885'], ['Octet', '1.5947', '0.9865']], red: [[1, 1], [2, 1]] },
-          items: ['两组指数：1.83～1.96、1.59～1.67'] },
-        { title: '证据二：等效泊松比', fig: 'f7', items: ['Cubic 低密度时 ν ≈ 0.40，随密度先降后升', 'CBC 的泊松比在样本区间内总体增大'] },
-        { title: '规律呈现', badges: [
-          { t: '指数接近二次', d: 'Cubic、Octahedral：密度降低时轴向模量衰减较快' },
-          { t: '指数 1.59～1.67', d: 'CBC、CCS、CSD、Octet：拉压与杆件弯曲共同影响' }], nonum: true,
-          note: '特征指数只比较衰减快慢；具体加载方向还需结合模量曲面或杆件内力判断' }],
-      bar: '采用与密度相关的完整本构矩阵，才能把构型差异与横向变形一起带入宏观刚度计算' },
+    {"id": "s10", "type": "content", "ch": 2, "title": "等效杨氏模量的幂律拟合", "layout": "inspect", "panels": [{"fig": "f8"}, {"title": "六种构型的拟合参数", "items": ["前两种指数接近 2，其余均低于 1.68。"], "table": {"rows": [["构型", "特征指数", "决定系数"], ["Cubic", "1.9585", "0.9998"], ["Octahedral", "1.8295", "0.9923"], ["CBC", "1.6744", "0.9889"], ["CCS", "1.5857", "0.9861"], ["CSD", "1.5947", "0.9885"], ["Octet", "1.5947", "0.9865"]], "red": [[1, 1], [2, 1]]}, "result": "结合模量曲面和杆件内力判断加载方向。"}], "summary": {"key": "幂律拟合", "text": "以相对密度为自变量，六种构型的杨氏模量拟合指数为 1.5857–1.9585。"}},
+    {"id": "s10poisson", "type": "content", "ch": 2, "title": "泊松比的变化", "layout": "inspect", "panels": [{"fig": "f7"}, {"title": "两种构型的差异", "items": ["密度为 0.1 时，Cubic 约为 0.40，CBC 约为 0.17。", "Cubic 的泊松比先下降后回升。", "CBC 的泊松比在采样区间内持续增大。"]}], "summary": {"key": "", "text": "低密度下，六种构型的泊松比差别较大。随着密度升高，差距逐渐缩小。"}, "bar": "宏观计算采用随密度变化的完整本构矩阵，保留横向变形和剪切响应。"},
     { id: 's11', type: 'content', ch: 2, layout: 'row', summary: { key: '关键发现', text: '两种变密度方案都在载荷端与支承之间形成高密度主传力路径' },
       panels: [
         { title: '方案一 0.1～0.8', fig: 'f11', items: ['主区密度不超过 0.8，次要区保留低密度细杆'] },
         { title: '方案二 0～1', fig: 'f12', items: ['高低密度分化更强，出现近实体与大孔隙'] },
         { title: '方案三 均匀 0.3', fig: 'f13', items: ['主体填充均匀，重构为规整孔阵'] }],
       bar: '密度上下限调节重构点阵的连续程度与孔隙分布；下限应由工艺允许的最小杆径确定' },
-    { id: 's12', type: 'content', ch: 2, layout: 'row', links: [1, 1], widths: [0.24, 0.47, 0.29], summary: { key: '核心结果', text: '同为 30% 用料，方案一相比均匀填充柔度降低 35.4%，一阶频率提高 38.6%' },
+    { id: 's12', type: 'content', ch: 2, layout: 'row', links: [1, 1], widths: [0.26, 0.46, 0.28], summary: { key: '核心结果', text: '同为 30% 用料，方案一相比均匀填充柔度降低 35.4%，一阶频率提高 38.6%' },
       panels: [
         { title: '重要方法', fig: 'f11', items: ['按优化密度场重构 Cubic 点阵', '三种方案用料同为 30%', '全尺度静力与前六阶模态分析'] },
-        { title: '核心结果', table: { rows: [['指标', '方案一', '方案二', '方案三'], ['优化柔度', '0.7739', '0.6980', '1.1974'], ['最大位移 / mm', '0.9351', '0.6998', '1.8315'], ['最大等效弹性应变', '0.0088', '0.0087', '0.0406'], ['最大等效应力 / MPa', '313.03', '328.43', '132.91']], red: [] }, fig: 'f14' },
+        { title: '核心结果', table: { rows: [['指标', '方案一', '方案二', '方案三'], ['优化柔度', '0.7739', '0.6980', '1.1974'], ['最大位移 / mm', '0.9351', '0.6998', '1.8315'], ['最大等效弹性应变', '0.0088', '0.0087', '0.0406'], ['最大等效应力 / MPa', '313.03', '328.43', '132.91']], red: [] } },
         { title: '显著效果（方案一）', kpis: [
           { v: '−35.4%', l: '柔度', s: '1.1974 → 0.7739', hot: true },
           { v: '−48.9%', l: '最大位移', s: '1.8315 → 0.9351 mm' },
           { v: '+38.6%', l: '一阶固有频率', s: '918.72 → 1273.4 Hz' }],
-          items: ['对照：方案二柔度 −41.7%、一阶频率 +50.7%，但密度分化更大'] }],
+          items: ['方案二柔度降低 41.7%，一阶频率提高 50.7%'] }],
       bar: '变密度方案峰值应力（313.03 / 328.43 MPa）高于均匀方案：刚度收益需与局部应力一起评价' },
+    { id: 's12modal', type:'content', ch:2, title:'三种方案的模态响应', layout:'inspect',
+      summary:{key:'模态分析',text:'实用区间方案的一阶固有频率比均匀填充高 38.6%。'},
+      panels:[{title:'',fig:'f14'},{title:'一阶固有频率对照',table:{rows:[['方案','频率 / Hz'],['一　实用区间','1273.4'],['三　均匀填充','918.72']]},items:['三种方案的总体积分数均为 30%。','全域区间方案相对均匀填充提高 50.7%。']}] },
     { id: 's13', type: 'outline', cur: 3, layout: 'boxes' },
     { id: 's14', type: 'content', ch: 3, layout: 'row', links: [1], summary: { key: '拓展讨论', text: '构型解耦把胞元类型与融合比例引入设计，适配主应力方向变化的区域' },
       panels: [
         { title: '构型配对与组内连续调节', fig: 'f16', items: ['6 种基础构型 → 15 个构型对，每对 36 个样本，共 540 组', '与本文单胞元取样相比，新增组内比例这一采样方向'] },
-        { title: 'MBB 梁中的配置效果', fig: 'f17', items: ['柔度：BCC 1122.32 → +Cubic 592.76 → +G-sheet 437.28', 'Cubic 占据主应力沿梁长区域，G-sheet 覆盖方向变化区域'] }],
+        { title: 'MBB 梁中的配置效果', fig: 'f17', items: ['BCC 的柔度为 1122.32', '加 Cubic 为 592.76，再加 G-sheet 为 437.28', 'Cubic 占据主应力沿梁长区域，G-sheet 覆盖方向变化区域'] }],
       bar: '局部受力分区越明显，选择不同构型的空间越大；代价是本构库与类别场规模增加' },
     { id: 's15', type: 'content', ch: 3, layout: 'mainL', summary: { key: '本文要点', text: '离线均匀化 + 在线代理模型支撑变密度点阵设计，刚度收益需与局部应力共同评价' },
       panels: [
@@ -234,7 +229,549 @@ function secNo(s) {
   for (const x of D.slides) { if (x.type === 'content' && x.ch === s.ch) k++; if (x === s || (x.id && x.id === s.id)) break; }
   return (s.ch + 1) + '.' + Math.max(1, k);
 }
+// 视频成稿中的内容骨架。所有坐标都使用工作台的 1280 × 720 画布。
+const isAtlas = () => D.meta.style === 'atlas';
+const palettes = { ocean: '海蓝', indigo: '靛蓝', plum: '紫色', jade: '松绿' };
+const heads = { badge: '节号页签', band: '通栏反白', center: '居中细线', split: '章名与小题' };
+// 按论证关系组织页面。页眉、素材、文本路径、批注和导出都复用原工作台。
+const paperLayouts = {
+  auto: ['按图文内容排布',1,6],
+  converge: ['两侧条件汇入中心',3,3],
+  purpose: ['双重目标与样本图带',4,6],
+  gap: ['已有认识与待解问题',3,3],
+  route: ['研究路线与两侧归纳',3,3],
+  studies: ['研究内容分行展开',3,6],
+  plates: ['双栏图版与图下判断',2,2],
+  synthesis: ['主图与分项验证',3,3],
+  stages: ['分期演进与阶段证据',3,5],
+  sequence: ['技术链与并列指标',2,4],
+  detail: ['整幅图与局部放大',1,1],
+  inspect: ['主图与分项解读',2,2]
+};
+const paperExtras = ['arrows','phases','problem','limits','bands','trace','axis'];
+function paperSlots(s) {
+  const n = s.panels.length;
+  switch (s.layout) {
+    case 'studies':
+    case 'auto': case 'sequence': {
+      const count = s.layout==='studies' ? Math.ceil(n/(n>3 ? 2 : 1)) : n;
+      const slots = {};
+      for (let k=1;k<n;k++) if (k%count) slots['to'+(k+1)]=k+' → '+(k+1);
+      return slots;
+    }
+    case 'plates': case 'inspect': return {forward:'左图 → 右栏',reverse:'右栏 → 左图'};
+    case 'converge': return {left:'左侧 → 中心',right:'右侧 → 中心'};
+    case 'purpose': return {joint:'两项共同支撑（加号）'};
+    case 'route': return {left:'左组 → 底部结论',right:'右组 → 底部结论'};
+    default: return {};
+  }
+}
+function hasPanelLinks(s) {
+  return (s.layout==='matrix' && s.via?.some(Boolean)) ||
+    (paperLayouts[s.layout] && Object.keys(paperSlots(s)).some(k=>hasReason(s,k)));
+}
+const hasReason = (s,k) => typeof s.arrows?.[k]==='string' && !!s.arrows[k].trim();
+function paperFields(s,field) {
+  let h = '';
+  const list = (k,label) => `<label>${label}<textarea rows="3" data-paper-list="${k}">${esc((s[k]||[]).join('\n'))}</textarea></label>`;
+  if (s.layout==='auto') h+='<p class="muted">按图片比例、读数要求和说明长度分配空间。相邻两组要直接比较时给它们相同的对照组名。只有发生传递才填箭头依据。</p>';
+  if (s.layout==='gap') h+=field('problem','核心问题')+field('axis','左侧页签')+list('limits','指向右侧问题的具体缺口，每行一项，最多三项');
+  if (s.layout==='route') h+=list('phases','研究路线（每行一个阶段，建议 3–5 步）');
+  if (s.layout==='synthesis') h+=list('trace','传递关系（对象、关系词、对象，逐行交替，3 或 5 行）');
+  if (s.layout==='converge') {
+    h+='<p class="muted">两侧条件共同限定中间目标。每行填齐后画内向箭头。</p>';
+    for (let i=0;i<2;i++) for (const [key,label] of [['left','左条件'],['text','共同目标'],['right','右条件']])
+      h+=field('bands.'+i+'.'+key,(i+1)+' · '+label);
+  }
+  const slots = Object.entries(paperSlots(s));
+  if (slots.length) h+='<p class="muted">只有材料明确说明关系时才填写依据。留空不连线，依据仅供核对。</p>';
+  for(const [key,name] of slots) h+=field('arrows.'+key,name);
+  return h;
+}
+// Work in reading order. Allocate space from the actual media and captions, without changing font sizes.
+const textMeter=document.createElement('canvas').getContext('2d');
+function measureEvidence(p) {
+  const measure=(v,size=21)=>{
+    textMeter.font='bold '+size+'px "Times New Roman","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+    return textMeter.measureText(pt(v)).width;
+  };
+  const heading=measure(p.title,23)+(p.tag?measure(p.tag,21)+32:0)+12;
+  const captions=[...(p.items||[]),p.result,p.note].filter(Boolean).map(v=>measure(v)+16);
+  const rows=p.table?.rows||[], cells=rows[0]?.length||0;
+  const minTable=cells*(Math.max(0,...rows.flat().map(t=>measure(t,20)))+16);
+  const plots=p.fig?[p.fig,...(p.extraFigs||[])].map(id=>{
+    const asset=D.assets[id]||{}, [,mw,mh]=figureRoles[figureRole(asset)]||['',250,120];
+    const [w,h]=loadedSizes.get(figSrc(id))||[mw||3,mh||2];
+    return {w,h,minW:asset.minWidth??mw,minH:asset.minHeight??mh};
+  }):[];
+  const cols=groupCols(p,plots.length), lines=Math.ceil(plots.length/cols);
+  let mathW=0,mathH=0;
+  for(const tex of p.equations||[]){
+    try {
+      const eq=mathRender(tex), scale=PX(+p.mathSize||24);
+      mathW=Math.max(mathW,eq.width*scale);
+      mathH+=eq.height*scale+14;
+    } catch {mathH+=42;} // equationHTML shows the actual error.
+  }
+  return (w,h)=>{
+    const head=(p.title||p.tag)? Math.max(46, 31*Math.ceil(heading/w)+10):0;
+    const notes=captions.reduce((a,t)=>a+Math.ceil(t/w)*27+9,0);
+    // Reserve measured text and equations before fitting any image.
+    const fixed=head+notes+rows.length*42+mathH+(rows.length?6:0);
+    const body=h-fixed;
+    const narrow=Math.max(0,Math.max(minTable,mathW,185)-w);
+    const short=Math.max(0,-body);
+    // Prefer real display area, but shrinking labels or failing a reading minimum costs more.
+    let cost=50*(narrow*narrow+short*short)+Math.max(0,heading-w)*1200;
+    if (!plots.length) return cost+Math.max(0,body)*w*.75;
+    const cellW=(w-7*(cols-1))/cols, cellH=Math.max(0,(body-7*(lines-1))/lines);
+    let used=0;
+    for(const im of plots){
+      const fit=fitImage({width:cellW,height:cellH},im.w,im.h);
+      used+=fit.w*fit.h;
+      cost+=35*Math.max(0,fit.w-im.w*96/150)**2;
+      // Leave a few pixels for rounding when changing theme or exporting.
+      cost+=160*(Math.max(0,im.minW+4-fit.w)**2+Math.max(0,im.minH+4-fit.h)**2);
+    }
+    return cost+Math.max(0,w*body-used)-(p.lead?1.2:.25)*used;
+  };
+}
+
+// Try every break between consecutive groups, horizontally and vertically.
+// Move shared boundaries, keeping a comparison together and never crossing a declared handoff.
+function compose(s,box) {
+  const ps=s.panels, n=ps.length, scores=ps.map(measureEvidence);
+  let best=Infinity, result;
+  const linked=k=>hasReason(s,'to'+(k+1));
+  for(const vertical of [false,true]) for(let mask=0;mask<(1<<(n-1));mask++){
+    const bands=[[]];
+    let skip=false;
+    for(let k=0;k<n;k++){
+      if(k && (mask & (1<<(k-1)))){
+        if(linked(k) || (ps[k].compare && ps[k].compare===ps[k-1].compare)){skip=true;break;}
+        bands.push([]);
+      }
+      bands.at(-1).push(k);
+    }
+    // A full row/column of singletons is already evaluated on the other axis.
+    if(skip || (n>1 && bands.length===n)) continue;
+    const outer=(vertical?box.w:box.h)-16*(bands.length-1);
+    const heights=bands.map(()=>outer/bands.length);
+    const gaps=bands.map(row=>row.map((k,j)=>j?(linked(k)?48:16):0));
+    const widths=bands.map((row,i)=>{
+      const avail=(vertical?box.h:box.w)-gaps[i].reduce((a,b)=>a+b,0);
+      return row.map(()=>avail/row.length);
+    });
+    // When a comparison needs more room, adjust both peers as one unit.
+    const peers=bands.map(row=>row.map((k,j)=>{
+      if(!ps[k].compare) return [j];
+      let a=j,b=j;
+      while(a>0 && ps[row[a-1]].compare===ps[k].compare) a--;
+      while(b+1<row.length && ps[row[b+1]].compare===ps[k].compare) b++;
+      return row.map((_,i)=>i).slice(a,b+1);
+    }));
+    function evaluate(save=false){
+      let cost=0, y=0;
+      const rects=[];
+      for(const [i,row] of bands.entries()){
+        let x=0;
+        for(const [j,k] of row.entries()){
+          x+=gaps[i][j];
+          const same=peers[i][j];
+          const a=same.reduce((total,index)=>total+widths[i][index],0)/same.length;
+          const b=heights[i], w=vertical?b:a, h=vertical?a:b;
+          cost+=scores[k](w,h);
+          // Without an explicit lead avoid making one similar photo arbitrarily dominant.
+          if(!ps[k].lead && !ps[k].compare && ps[k].fig)
+            cost+=3.6*(a-(vertical?box.h:box.w)/row.length)**2;
+          if(save) rects.push(area(box.x+(vertical?y:x),box.y+(vertical?x:y),w,h));
+          x+=a;
+        }
+        y+=heights[i]+16;
+      }
+      return save?rects:cost;
+    }
+    let cost=evaluate();
+    for(const step of [96,48,24,12,6,3]) {
+      for(const sizes of [heights,...widths]){
+        for(let j=0;j<sizes.length;j++) for(let k=0;k<sizes.length;k++){
+          if(j===k||sizes[j]-step<85) continue;
+          sizes[j]-=step;sizes[k]+=step;
+          const next=evaluate();
+          if(next<cost) cost=next;
+          else { sizes[j]+=step; sizes[k]-=step; }
+        }
+      }
+    }
+    if(cost<best){best=cost;result=evaluate(true);}
+  }
+  return result;
+}
+
+function paperHTML(s,i,L) {
+  const P=s.panels, n=P.length, x=32, w=W-2*x;
+  const narrow = isBlue() || isAtlas();
+  // Use a consistent content area for adaptive pages so changing the chapter header
+  // alone does not enlarge the original figures or change the reading order.
+  let h=header(s,i), y=narrow && L!=='auto'?82:98;
+  const bottom = (s.bar ? 649 : 704)-(s.source?24:0);
+  const placed = (cls,r,body,kind='box',path='') =>
+    `<div class="a ${cls}" style="${at(r)}" data-x="${kind}"${path?' data-t="'+path+'"':''}>${body}</div>`;
+  const label = (path,cls,value) => `<div class="ptxt ${cls}" data-x="bt"${path?' data-t="'+path+'"':''}><span>${rt(value)}</span></div>`;
+  const shape = (kind,cls='') => `<div class="pshape ${cls}" data-x="shape" data-s="${kind}"></div>`;
+  const lineOf = (cls,r,html) => placed('pstrip '+cls,r,html);
+  const bottomBar = () => placed('pend ptxt',area(0,bottom+12,W,54),'<span>'+rt(s.bar)+'</span>','bt','bar');
+  const text = s.summary?.text, key = s.summary?.key;
+  if (text) {
+    const purpose=L==='purpose', tall=pt(text).length+(key?pt(key).length:0)>47;
+    const height=tall?83:58;
+    if(purpose && key) y+=26;
+    const prefix=key && !purpose ? label('summary.key','pkey',key) : '';
+    h+=lineOf('plead'+(L==='converge'?' quiet':''),area(x+10,y,w-20,height),
+      (L==='converge'?'':shape('dia')) + prefix + label('summary.text','pstatement',text));
+    if(purpose && key) h+=placed('ptxt ptab',area(x+10,y-33,166,39),rt(key),'bt','summary.key');
+    y+=height+14;
+  }
+  const core=(tag,v,path) => {
+    const H=pt(v).length>43?78:57;
+    h+=lineOf('pissue',area(x+10,y,w-20,H),label('','pissuekey',tag)+label(path,'pstatement',v)); y+=H+17;
+  };
+  if (L==='gap' && s.problem) core('核心问题',s.problem,'problem');
+  if (L==='converge') (s.bands||[]).forEach((b,j)=>{
+    if (!b || !(b.left||b.text||b.right)) return;
+    const k='bands.'+j+'.', arrows=b.left&&b.right&&b.text;
+    h+=lineOf('pconditions',area(x,y,w,62),
+      label(k+'left','pcondition',b.left)+(arrows?shape('rarr'):'')+label(k+'text','ptarget',b.text)+
+      (arrows?shape('larr'):'')+label(k+'right','pcondition',b.right));
+    y+=74;
+  });
+  if (L==='route' && s.phases?.length) {
+    h+=lineOf('pphases',area(x,y,w,100),s.phases.map((v,k)=>
+      `<div class="pphase">${label('phases.'+k,'pdescription',v)}${label('','pindex','研究思路'+CN[k])}</div>`).join(''));
+    y+=112;
+  }
+  const H=bottom-y, panelRects=[];
+  const draw=(k,X,Y,B,A,style='')=>{
+    const p=P[k], b='panels.'+k, r=s.pos?.[b]||area(X,Y,B,A);
+    panelRects[k]=r;
+    const title=p.title?label(b+'.title','ptitle',p.title):'';
+    const tag=p.tag?label(b+'.tag','ptag',p.tag):'';
+    const result=p.result?label(b+'.result','presult',p.result):'';
+    const figs=p.fig?groupHTML(p,b):'';
+    const table=p.table?tableHTML(p,b):'';
+    const points=(p.items||[]).map((v,j)=>label(b+'.items.'+j,'pitem',v)).join('');
+    const lines=points?'<div class="plines">'+points+'</div>':'';
+    const bullets=p.items?.length?'<div class="pbullets" data-x="box">'+itemsHTML(p,b)+'</div>':'';
+    const note=p.note?label(b+'.note','pnote',p.note):'';
+    const equations=panelMath(p,b), media=equations+figs+table;
+    let z='';
+    switch(style) {
+      case 'evidence': case 'evidence lead': case 'evidence peer': {
+        const heading=(tag||title)?'<div class="phead" data-x="box">'+tag+title+'</div>':'';
+        z=heading+equations+figs+lines+table+result;
+        break;
+      }
+      case 'task':
+        z=`<div class="ptaskname" data-x="box">${title}</div><div class="phex">${shape('hex')}${tag||label('','ptag','研究内容'+CN[k])}</div>`+media+lines+result;
+        break;
+      case 'plate':
+        z=(title?'<div class="pcap" data-x="box">'+shape('chev')+title+'</div>':'')+tag+media+bullets+result;
+        break;
+      case 'numbered':
+        z=tag+title+media+(p.items||[]).map((v,j)=>'<div class="pnumbered">'+label('','pcircle',j+1)+label(b+'.items.'+j,'pitem',v)+'</div>').join('')+result;
+        break;
+      case 'purposeL': case 'purposeR':
+        z=(tag?label(b+'.tag','pvert',[...pt(p.tag)].join('\n')):'')+media+
+          '<div class="pexplain" data-x="box">'+title+lines+result+'</div>';
+        break;
+      case 'sample': z=tag+media+title+lines+result; break;
+      case 'stage': case 'channel chain': z=tag+title+lines+media+result; break;
+      case 'synthesis': z=tag+media+title+lines+result; break;
+      case 'hypothesis': z=tag+title+lines+media+result; break;
+      default: z=tag+title+media+lines+result;
+    }
+    h+=placed('pn paper '+style+(p.hl?' hl':''),r,z+note,'box',b);
+  };
+  const arrow=(slot,kind,X,Y,B,A,cls='')=>{
+    if(!hasReason(s,slot)) return;
+    if(B<16||A<12) return;
+    h+=`<div class="a parrow" title="${esc(s.arrows[slot])}" data-slot="${slot}" style="${at(area(X,Y,B,A))}">${shape(kind,cls)}</div>`;
+  };
+  const between=(u,v,slot,kind,height,center,cls='')=>{
+    const a=panelRects[u], b=panelRects[v];
+    const top=Math.max(a.y,b.y), base=Math.min(a.y+a.h,b.y+b.h);
+    if (base-top<height) return;
+    const cy=Math.max(top+height/2,Math.min(base-height/2,top+(base-top)*center));
+    arrow(slot,kind,a.x+a.w+6,cy-height/2,b.x-a.x-a.w-12,height,cls);
+  };
+  if (L==='auto') {
+    const boxes=compose(s,area(x,y,w,H));
+    boxes.forEach((r,k)=>{
+      const p=P[k];
+      draw(k,r.x,r.y,r.w,r.h,p.compare?'evidence peer':p.lead?'evidence lead':'evidence');
+      if(!k || !hasReason(s,'to'+(k+1))) return;
+      const a=panelRects[k-1],b=panelRects[k],slot='to'+(k+1);
+      if (a.x+a.w<=b.x) between(k-1,k,slot,'chev',34,.5,'red');
+      else if (a.y+a.h<=b.y) {
+        const lo=Math.max(a.x,b.x),hi=Math.min(a.x+a.w,b.x+b.w);
+        if (hi-lo>=40) arrow(slot,'darr',(lo+hi)/2-18,a.y+a.h+6,36,b.y-a.y-a.h-12,'red');
+      }
+    });
+  }
+  if (L==='converge') {
+    const outer=386, gap=68;
+    draw(0,x,y,outer,H,'sample');draw(1,x+outer+gap,y,w-2*(outer+gap),H,'hypothesis');draw(2,W-x-outer,y,outer,H,'sample');
+    between(0,1,'left','rarr',42,.87); between(1,2,'right','larr',42,.87);
+  }
+  if (L==='purpose') {
+    const top=Math.round(H*.45);
+    draw(0,x,y,586,top,'purposeL'); draw(1,W-x-586,y,586,top,'purposeR');
+    between(0,1,'joint','plus',38,.5,'red');
+    const width=(w-(n-3)*12)/(n-2);
+    for(let k=2;k<n;k++) draw(k,x+(k-2)*(width+12),y+top+19,width,H-top-19,'sample');
+  }
+  if (L==='gap') {
+    const m=s.limits?.length, left=m?606:776;
+    h+=placed('pframe',area(x,y+27,left,H-27),'');
+    if (s.axis) h+=placed('ptxt ptab',area(x,y,185,49),rt(s.axis),'bt','axis');
+    for(let k=0;k<2;k++) draw(k,x+9+k*(left/2-4),y+61,left/2-15,H-74,'known');
+    const dest=m?925:802;
+    draw(2,x+dest,y+14,w-dest,H-14,'unknown');
+    if (m) {
+      const row=(H-12)/m;
+      s.limits.forEach((v,j)=>{
+        const r=area(x+left+14,y+10+j*row,dest-left-24,row-12);
+        h+=placed('plimit',r,shape('point')+label('limits.'+j,'plimittext',v));
+      });
+    }
+  }
+  if (L==='route') {
+    const mid=278, wing=(w-mid-24)/2;
+    draw(0,x,y,wing,H-(s.bar?40:0),'branch');
+    draw(1,x+wing+12,y,mid,H,'pivot');
+    draw(2,x+wing+24+mid,y,wing,H-(s.bar?40:0),'branch');
+    if(s.bar) for(const k of [0,2]){
+      const r=panelRects[k], from=r.y+r.h+4;
+      arrow(k?'right':'left','darr',r.x+r.w/2-23,from,46,bottom+10-from,'red');
+    }
+  }
+  if (L==='studies') {
+    const rows=n>3?2:1, height=(H-(rows-1)*12)/rows;
+    for(let j=0;j<rows;j++) {
+      const start=j*Math.ceil(n/rows), count=Math.min(n-start,Math.ceil(n/rows)), gap=73;
+      const width=(w-gap*(count-1))/count;
+      for(let m=0;m<count;m++){
+        const k=start+m;
+        draw(k,x+m*(width+gap),y+j*(height+12),width,height,'task');
+        if(m) between(k-1,k,'to'+(k+1),'chev',48,72/height,'red');
+      }
+    }
+  }
+  if (L==='detail') draw(0,x,y,w,H,'hero');
+  if (L==='plates' || L==='inspect') {
+    const pair=L==='plates', both=hasReason(s,'forward')&&hasReason(s,'reverse');
+    const gap=hasReason(s,'forward')||hasReason(s,'reverse')?68:24;
+    const first=Math.round((w-gap)*(pair ? .5 : .65));
+    draw(0,x,y,first,H,pair?'plate':'hero');
+    draw(1,x+first+gap,y,w-first-gap,H,pair?'plate':'numbered');
+    between(0,1,'forward','rarr',36,both ? .60 : .5);
+    between(0,1,'reverse','larr',36,both ? .40 : .5,'red');
+  }
+  if(L==='synthesis') {
+    const hasTrace=[3,5].includes(s.trace?.length) && s.trace.every(v=>v.trim());
+    const rhs=513, h2=H-(hasTrace?78:0), split=Math.round(h2*.5);
+    draw(0,x,y,w-rhs-12,H,'synthesis');
+    draw(1,W-x-rhs,y,rhs,split-6,'synthesis');
+    draw(2,W-x-rhs,y+split+6,rhs,h2-split-6,'synthesis');
+    if(hasTrace) h+=lineOf('ptrace',area(W-x-rhs,bottom-68,rhs,68),s.trace.map((v,j)=>
+      j%2?'<div class="ptraceverb">'+label('trace.'+j,'pverb',v)+shape('rarr')+'</div>':label('trace.'+j,'pnode',v)).join(''));
+  }
+  if(L==='sequence'||L==='stages') {
+    const stages=L==='stages', connected=Object.keys(paperSlots(s)).some(key=>hasReason(s,key));
+    const gap=stages?18:connected?46:18, width=(w-(n-1)*gap)/n;
+    if(stages) h+=placed('ptimeline',area(x+width/2,y+12,w-width,3),'');
+    for(let k=0;k<n;k++){
+      const X=x+k*(width+gap);
+      if(stages) h+=placed('ptick',area(X+width/2-9,y+4,18,18),'');
+      draw(k,X,y+(stages?28:0),width,H-(stages?28:0),stages?'stage':connected?'channel chain':'channel');
+      if(k&&!stages) between(k-1,k,'to'+(k+1),'chev',36,26/H);
+    }
+  }
+  if(s.bar) h+=bottomBar();
+  if(s.source) h+=T('source','a vsource',s.source);
+  return h;
+}
+
+const designs = {
+  ...paperLayouts,
+  matrix:   ['核心逻辑与四模块', 5, 5],
+  focus:    ['中间主图与两翼', 3, 3],
+  bridge:   ['双栏与中轴', 2, 2],
+  timeline: ['阶段时间轴', 2, 5],
+  terrace:  ['上三下二', 5, 5],
+  ledger:   ['上表下图', 2, 6],
+  tracks:   ['横向分层', 2, 4],
+  profile:  ['左侧概况与右侧分项', 2, 5],
+  tasks:    ['总目标与分课题', 3, 5]
+};
+function fitsDesign(name, n) {
+  const d = designs[name];
+  return !d || (n >= d[1] && n <= d[2]);
+}
+const complexPanel = p => p.rows || p.flow || p.steps || p.kpis || p.badges;
+function layoutOf(s) {
+  if (paperLayouts[s.layout] && s.panels?.some(complexPanel)) return 'grid';
+  return fitsDesign(s.layout, (s.panels||[]).length) ? (s.layout || 'row') : 'grid';
+}
+const area = (x,y,w,h) => ({x,y,w,h});
+const at = r => `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`;
+function designRects(L, s, x, y, w, h) {
+  const n = s.panels.length, g = 16;
+  const cols = (n, Y, H, X=x, W=w) => {
+    const width = (W - (n-1)*g)/n;
+    return Array.from({length:n}, (_,i) => area(X+i*(width+g),Y,width,H));
+  };
+  const rows = (n, X, W) => {
+    const height = (h - (n-1)*g)/n;
+    return Array.from({length:n}, (_,i) => area(X,y+i*(height+g),W,height));
+  };
+  switch (L) {
+    case 'matrix': {
+      const top = Math.round(h*.32), side = 120, gap = s.via?.some(Boolean) ? 134 : g;
+      const row = (h-top-g*3)/2, width = (w-side-gap-g)/2;
+      const pair = Y => [area(x+side,Y,width,row), area(x+side+width+gap,Y,width,row)];
+      return [area(x,y,w,top), ...pair(y+top+g*1.5), ...pair(y+top+g*2.5+row)];
+    }
+    case 'focus': {
+      const wing = Math.round((w-2*g)*.245);
+      return [area(x,y,wing,h),area(x+wing+g,y,w-2*(wing+g),h),area(x+w-wing,y,wing,h)];
+    }
+    case 'bridge': {
+      const half = (w-86)/2;
+      return [area(x,y,half,h),area(x+w-half,y,half,h)];
+    }
+    case 'timeline': return cols(n,y+38,h-38);
+    case 'terrace': {
+      const top = Math.round((h-g)*.56);
+      return [...cols(3,y,top), ...cols(2,y+top+g,h-top-g)];
+    }
+    case 'ledger':
+    case 'tasks': {
+      const first = s.panels[0], rows = first.table?.rows;
+      const tableHeight = (rows?.length || 4)*36 + 22 + (first.title ? 52 : 0);
+      const top = L === 'tasks' ? Math.round(h*.26) : Math.min(h*.6,Math.max(h*.39,tableHeight));
+      const Y = y+top+g, H = h-top-g, upper = area(x,y,w,top);
+      // 表格首列是指标，图组与各数据列同轴。
+      if (L==='ledger' && s.axis && rows?.[0]?.length===n) {
+        const width = (w-22)/(n-1+stubWeight(n,L));
+        const start = x+11+stubWeight(n,L)*width;
+        return [upper,...Array.from({length:n-1},(_,j)=>area(start+width*j+4,Y,width-8,H))];
+      }
+      return [upper,...cols(n-1,Y,H)];
+    }
+    case 'tracks': return rows(n,x,w);
+    case 'profile': {
+      const left = Math.round(w*.29);
+      return [area(x,y,left,h), ...rows(n-1,x+left+g,w-left-g)];
+    }
+  }
+}
+function atlasHeader(s,i) {
+  const head = D.meta.head || 'badge', band = head === 'band', center = head === 'center';
+  const split = head === 'split', label = D.meta.label || D.meta.kind;
+  const title = s.title || D.chapters[s.ch] || '';
+  const x = split ? 280 : 114, end = label && !center ? 986 : 1190;
+  const box = (cls,rect,txt,path) => `<div class="a vtext ${cls}" data-x="bt" style="${at(rect)}"${path ? ' data-t="'+path+'"' : ''}>${rt(txt)}</div>`;
+  let z = band ? '<div class="a vband" data-x="box"></div>' : '<div class="a vrule" data-x="box"></div>';
+  if (center) z += box('vcenter',area(72,0,1136,63),secNo(s)+'    '+title,'title');
+  else {
+    if (!band && !split) z += box('vstub',area(0,3,58,56));
+    z += split ? box('vchapter',area(14,0,252,64),D.chapters[s.ch]) :
+      box(band?'vnum flat':'vnum',area(0,3,96,56),secNo(s));
+    z += box('vtitle',area(x,0,end-x,64),title,'title');
+    if (label) z += box('vlabel',area(996,4,202,56),label,D.meta.label?'@meta.label':'@meta.kind');
+  }
+  return `<div class="${band?'reverse':''}">${z}${box('vpage',area(1206,5,56,54),i+1)}</div>`;
+}
+function atlasSummary(s) {
+  if (!s.summary?.text) return '';
+  const tag = s.summary.key && s.summary.key !== '关键词';
+  return `<div class="a vsum" data-x="box">${tag ? T('summary.key','vkey',s.summary.key) : ''}
+    <div class="vstatement${tag?'':' solo'}" data-x="text" data-t="summary.text">${rt(s.summary.text)}</div></div>`;
+}
+function groupCols(p,n) {
+  return n && Number.isInteger(p.cols) ? Math.min(n,Math.max(1,p.cols)) : n<=3 ? n||1 : Math.ceil(Math.sqrt(n));
+}
+function groupHTML(p,base) {
+  const ids = [p.fig,...(p.extraFigs || [])];
+  const cols = groupCols(p,ids.length);
+  return `<div class="vgroup" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${Math.ceil(ids.length/cols)},minmax(0,1fr))">` +
+    ids.map((id,j) => {
+      const path = base+(j ? '.extraFigs.'+(j-1) : '.fig');
+      return `<div class="fig" data-t="${path}">${figSrc(id) ? `<img src="${esc(figSrc(id))}" alt="${esc(D.assets[id].cap)}" data-x="img">` : '<div class="ph0">图片缺失</div>'}</div>`;
+    }).join('')+'</div>';
+}
+function designPanel(p,k,r,L,main,side) {
+  const b = 'panels.'+k, core = L==='matrix' && !k, unit = L==='matrix' && k;
+  const track = L==='tracks' || (L==='profile' && k) || (L==='tasks' && !k);
+  const tag = p.tag ? `<div class="vtag" data-x="bt" data-t="${b}.tag">${rt(p.tag)}</div>` : '';
+  const title = p.title ? T(b+'.title','vheading',p.title) : '';
+  const result = p.result ? `<div class="vresult" data-x="bt" data-t="${b}.result">${rt(p.result)}</div>` : '';
+  const vertical = txt => `<div class="vrail" data-x="bt">${rt([...txt].join('\n'))}</div>`;
+  const top = tag || title ? `<div class="vtop" data-x="box">${tag}${title}</div>` : '';
+  const evidence = main ? `<div class="vevidence">${main}</div>` : '';
+  const details = side ? `<div class="vdetails">${side}</div>` : '';
+  let body;
+  if (core || track) {
+    body = (core ? '<div class="vcore" data-x="bt">核心<br>逻辑</div><div class="vpoint" data-x="shape" data-s="chev"></div>' : '') +
+      `<div class="vintro">${top}${details}${result}</div>${evidence}`;
+  } else if (unit) {
+    body = vertical('模块'+CN[k-1])+`<div class="vunitbody" data-x="box">${top}${evidence}${details}${result}</div>`;
+  } else {
+    body = top+evidence+details+result;
+  }
+  const cls = [core?'core':unit?'unit':track?'track':'', L==='focus'&&k!==1?'wing':'', L==='timeline'?'period':'',p.hl?'hl':'', r.h<260?'short':'',p.style==='tab'?'tabbed':''].join(' ');
+  return `<div class="a pn vp ${cls}" data-t="${b}" data-x="box" style="${at(r)}"><div class="pb">${body}</div></div>`;
+}
+// 关系由 via 明示。导出时将同一对端点写入 PowerPoint 线条。
+function edge(x,y,u,v) {
+  const dx=u-x, dy=v-y, len=Math.hypot(dx,dy);
+  return `<div class="a vedge" data-x="edge" data-points="${[x,y,u,v].join(',')}" style="left:${x}px;top:${y-1}px;width:${len}px;transform:rotate(${Math.atan2(dy,dx)}rad)"></div>`;
+}
+function ornaments(s,L,rs,base) {
+  const box = (cls,r,txt='',path='') => `<div class="a vtext ${cls}" data-x="bt" style="${at(r)}"${path?' data-t="'+path+'"':''}>${rt(txt)}</div>`;
+  const axis = text => [...pt(text)].join('\n');
+  const {x,y,w,h} = base;
+  if (L==='ledger' && s.axis && s.panels[0].table?.rows?.[0]?.length===rs.length) {
+    const first = rs[1];
+    return box('vstubtitle',area(x+10,first.y,first.x-x-22,first.h),s.axis,'axis');
+  }
+  if (L==='bridge') return s.axis ? box('vaxis',area(x+w/2-27,y+4,54,h-8),axis(s.axis),'axis') :
+    box('vline',area(x+w/2-1,y+4,2,h-8));
+  if (L==='timeline') {
+    let z = box('vline',area(x,y+16,w,4));
+    for (const r of rs) z += box('vdot',area(r.x+r.w/2-10,y+8,20,20));
+    return z;
+  }
+  if (L!=='matrix') return '';
+  const [,a,b,c,d] = rs;
+  const Y = y+Math.round(h*.32)+16;
+  let z = box('vboard',area(x,Y,w,h-(Y-y)+8))+box('vside',area(x+8,Y+6,90,h-(Y-y)-4),axis(s.axis || '分层研究思路'),'axis');
+  const mid = r => r.y+r.h/2;
+  const pairs = [[a,b],[b,c],[c,d]];
+  pairs.forEach(([l,r],j) => {
+    if (!s.via?.[j]) return;
+    const X = j===1 ? l.x-4 : l.x+l.w+4, U = j===1 ? r.x+r.w+4 : r.x-4;
+    if ((j===1 ? X-U : U-X)<112) return;
+    z += edge(X,mid(l),U,mid(r));
+    const yy = (mid(l)+mid(r))/2;
+    z += box('vlink',area((X+U)/2-55,yy+[-47,-21,4][j],110,42),s.via[j],'via.'+j);
+  });
+  return z;
+}
+
 function header(s, i) {
+  if (isAtlas() && s.type==='content') return atlasHeader(s,i);
   if (isBlue()) {
     const title = s.type === 'outline' ? '汇报提纲' : `${secNo(s)}  ${s.title || D.chapters[s.ch] || ''}`;
     return `<div class="a" data-x="box" style="left:8px;top:10px;width:39px;height:40px;background:var(--nv)"></div><div class="a" data-x="box" style="left:27px;top:30px;width:27px;height:28px;background:#fff;border:1.5px solid #e7e6e6"></div><div class="a hdb" data-x="text"${s.type === 'content' ? ' data-t="title"' : ''}>${rt(title)}</div><div class="a hdr" data-x="text">${rt(D.meta.label || '答辩PPT')}</div><div class="a pgb" data-x="text">${i + 1}</div><div class="a lnb" data-x="box"></div>`;
@@ -258,11 +795,12 @@ function stepsHTML(p, base, vertical) {
 function badgesHTML(p, base, horiz) {
   return `<div class="bdg${horiz ? ' h' : ''}">${(p.badges || []).map((b, k) => `<div class="bg">${p.nonum ? '' : `<div class="bn" data-x="bt" data-s="oval">${k + 1}</div>`}<div style="flex:1"><div class="bt" data-x="text" data-t="${base}.badges.${k}.t">${rt(b.t)}</div><div class="bd" data-x="text" data-t="${base}.badges.${k}.d">${rt(b.d)}</div></div></div>`).join('')}</div>`;
 }
-function tableHTML(p, base) {
+const stubWeight = (n,L) => n>3 && L!=='ledger' ? 1.7 : 1;
+function tableHTML(p, base,L) {
   const rows = (p.table && p.table.rows) || []; if (!rows.length) return '';
   const red = (p.table.red || []).map(a => a.join(','));
   const n = rows[0].length;
-  const cols = n > 3 ? `minmax(0,1.7fr) repeat(${n - 1},minmax(0,1fr))` : `repeat(${n},minmax(0,1fr))`;
+  const cols = n > 3 ? `minmax(0,${stubWeight(n,L)}fr) repeat(${n - 1},minmax(0,1fr))` : `repeat(${n},minmax(0,1fr))`;
   return `<div class="tb" style="grid-template-columns:${cols}">${rows.map((r, i) => r.map((c, j) => `<div class="${i === 0 ? 'th0' : 'z' + (i % 2)}${red.includes(i + ',' + j) ? ' rd' : ''}" data-x="bt" data-t="${base}.table.rows.${i}.${j}">${rt(c)}</div>`).join('')).join('')}</div>`;
 }
 function kpisHTML(p, base, horiz) {
@@ -273,7 +811,7 @@ function flowHTML(p, base) {
   return `<div class="flow">${f.stages.map((g, gi) => {
     const steps = g.steps || [];
     const row = `<div class="fr"><div class="fl" data-x="bt">${rt((g.label || '').split('').join('\n'))}</div><div class="fs"><div class="fsr">${steps.map((x, k) => {
-      const img = x.fig && figSrc(x.fig) ? `<img src="${esc(figSrc(x.fig))}" alt="" data-x="img">` : '';
+      const img = x.fig && figSrc(x.fig) ? `<img data-t="${base}.flow.stages.${gi}.steps.${k}.fig" src="${esc(figSrc(x.fig))}" alt="" data-x="img">` : '';
       return `<div class="st" data-x="box" data-t="${base}.flow.stages.${gi}.steps.${k}"><div class="sh" data-x="bt" data-t="${base}.flow.stages.${gi}.steps.${k}.t">${rt(x.t)}</div><div class="sd">${img}<span data-x="text" data-t="${base}.flow.stages.${gi}.steps.${k}.d">${rt(x.d)}</span></div></div>${k < steps.length - 1 ? '<div class="lk"><span class="chev" data-x="shape" data-s="chev"></span></div>' : ''}`;
     }).join('')}</div>${g.loop ? `<div class="loop" data-loop="${steps.length}"></div>` : ''}</div></div>`;
     const lk = gi < f.stages.length - 1 && links[gi] ? `<div class="flk" data-x="bt" data-t="${base}.flow.links.${gi}">${rt(links[gi])}</div>` : '';
@@ -291,19 +829,24 @@ function rowsPanel(p, k, r) {
   }).join('');
   return `<div class="a pn bare" data-x="box" data-t="${base}" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px"><div class="rows">${rows}</div></div>`;
 }
-function panelHTML(p, k, r) {
+function panelHTML(p, k, r, L) {
   const base = 'panels.' + k;
   const wide = r.w / r.h > 1.9;
-  if (p.rows) return rowsPanel(p, k, r);
-  const hasMain = p.fig || p.table || p.kpis || p.steps || p.badges || p.flow;
-  let main = '';
-  if (p.table) main += tableHTML(p, base);
-  if (p.fig) main += `<div class="fig" data-t="${base}.fig">${figSrc(p.fig) ? `<img src="${esc(figSrc(p.fig))}" alt="${esc((D.assets[p.fig] || {}).cap || '')}" data-x="img">` : '<div class="ph0">图片缺失</div>'}</div>`;
+  if (p.rows) {
+    if (p.equations?.length) return '<div class="eqbox" data-t="'+base+'"><span class="eqerror">三行式不支持内嵌公式，请把公式移到普通模块或独立公式框</span></div>';
+    return rowsPanel(p, k, r);
+  }
+  const hasMain = p.equations?.length || p.fig || p.table || p.kpis || p.steps || p.badges || p.flow;
+  let main = panelMath(p,base);
+  if (p.table) main += tableHTML(p, base,L);
+  if (p.fig && (p.extraFigs?.length || isAtlas() || designs[L])) main += groupHTML(p,base);
+  else if (p.fig) main += `<div class="fig" data-t="${base}.fig">${figSrc(p.fig) ? `<img src="${esc(figSrc(p.fig))}" alt="${esc((D.assets[p.fig] || {}).cap || '')}" data-x="img">` : '<div class="ph0">图片缺失</div>'}</div>`;
   if (p.kpis) main += kpisHTML(p, base, wide);
   if (p.steps) main += stepsHTML(p, base, p.dir === 'v' && !wide ? true : (r.w < 520 && p.steps.length > 2));
   if (p.badges) main += badgesHTML(p, base, wide && p.badges.length > 1);
   if (p.flow) main += flowHTML(p, base);
   const side = itemsHTML(p, base) + (p.note ? `<div class="nt" data-x="bt" data-t="${base}.note">${rt(p.note)}</div>` : '');
+  if (isAtlas() || designs[L] || p.tag || p.result) return designPanel(p,k,r,L,main,side);
   const sideBlock = wide && hasMain && side && !p.flow && !p.steps && !p.badges;
   const body = sideBlock ? `<div class="pb wide"><div class="main">${main}</div><div class="items" style="flex:0 0 38%;justify-content:center">${side}</div></div>`
     : `<div class="pb${hasMain ? '' : ' only'}">${main}${side}</div>`;
@@ -311,17 +854,20 @@ function panelHTML(p, k, r) {
 }
 
 const LAYOUTS = {
-  content: [['row', '并列等分'], ['mainL', '左主右次'], ['mainR', '右主左次'], ['stack', '上下分区'], ['grid', '双列网格']],
+  content: [['row', '并列等分'], ['mainL', '左主右次'], ['mainR', '右主左次'], ['stack', '上下分区'], ['grid', '双列网格'], ...Object.entries(designs).map(([id,[name]]) => [id,name])],
   cover: [['band', '通栏标题'], ['defense', '答辩通栏'], ['left', '左侧色块'], ['top', '上半色块'], ['minimal', '留白极简']],
   outline: [['boxes', '方框列表'], ['cards', '横排卡片'], ['line', '时间轴'], ['split', '左右分栏']],
   ending: [['classic', '经典致谢'], ['defense', '答辩卡片'], ['band', '通栏致谢'], ['split', '左右分栏'], ['minimal', '留白极简']]
 };
 function rects(s) {
   const n = (s.panels || []).length; if (!n) return [];
-  const bl = isBlue(), top = s.summary && s.summary.text ? (bl ? 156 : 168) : (bl ? 84 : 104), bot = s.bar ? (bl ? 654 : 650) : 704;
-  const tabOff = (s.panels || []).some(p => p.style === 'tab') ? 18 : 0;
-  const X = 32, Wd = W - 64, Y = top + tabOff, Hh = bot - top - tabOff;
-  const L = s.layout || 'row', out = [];
+  const bl = isBlue(), atlas = isAtlas(), L = layoutOf(s);
+  const top = s.summary?.text ? (atlas ? 162 : bl ? 156 : 168) : (atlas || bl ? 84 : 104);
+  const bot = (s.bar ? (atlas ? 630 : bl ? 654 : 650) : 704) - (s.source ? 22 : 0);
+  const tabOff = !atlas && !designs[L] && (s.panels || []).some(p => p.style === 'tab') ? 18 : 0;
+  const X = atlas ? 40 : 32, Wd = W - 2*X, Y = top + tabOff, Hh = bot - top - tabOff;
+  if (designs[L]) return designRects(L,s,X,Y,Wd,Hh);
+  const out = [];
   if (n === 1) return [{ x: X, y: Y, w: Wd, h: Hh }];
   if (L === 'row') {
     const gaps = []; for (let i = 0; i < n - 1; i++) gaps.push(s.links && s.links[i] ? 46 : 22);
@@ -345,16 +891,26 @@ function rects(s) {
   return out;
 }
 function contentHTML(s, i) {
+  const selected = layoutOf(s);
+  if (paperLayouts[selected]) return paperHTML(s,i,selected);
   let h = header(s, i);
   const sk = s.summary && pt(s.summary.key || '').trim();
-  if (s.summary && s.summary.text && isBlue() && sk && sk !== '关键词') h += `<div class="a" data-x="box" style="left:0;top:84px;width:1280px;height:56px;background:var(--nv)"></div><div class="a chev" data-x="shape" data-s="chev" style="left:22px;top:95px;background:#fff"></div><div class="a chev" data-x="shape" data-s="chev" style="left:46px;top:95px;background:#fff"></div><div class="a sumt" data-x="text" data-t="summary" style="left:84px;right:40px;top:84px;height:56px;justify-content:flex-start;font-size:26px"><span class="r" style="color:#fff" data-t="summary.key">${rt(s.summary.key)}</span><span class="r" style="color:#fff">：</span><span class="r" style="color:#ffff00" data-t="summary.text">${rt(s.summary.text)}</span></div>`;
+  if (isAtlas()) h += atlasSummary(s);
+  else if (s.summary && s.summary.text && isBlue() && sk && sk !== '关键词') h += `<div class="a" data-x="box" style="left:0;top:84px;width:1280px;height:56px;background:var(--nv)"></div><div class="a chev" data-x="shape" data-s="chev" style="left:22px;top:95px;background:#fff"></div><div class="a chev" data-x="shape" data-s="chev" style="left:46px;top:95px;background:#fff"></div><div class="a sumt" data-x="text" data-t="summary" style="left:84px;right:40px;top:84px;height:56px;justify-content:flex-start;font-size:26px"><span class="r" style="color:#fff" data-t="summary.key">${rt(s.summary.key)}</span><span class="r" style="color:#fff">：</span><span class="r" style="color:#ffff00" data-t="summary.text">${rt(s.summary.text)}</span></div>`;
   else if (s.summary && s.summary.text && isBlue()) h += `<div class="a sum" data-x="box" style="top:84px;height:56px"></div><div class="a sumt" data-x="text" data-t="summary.text" style="top:84px;height:56px">${rt(s.summary.text)}</div>`;
   else if (s.summary && s.summary.text) h += `<div class="a sum" data-x="box"></div><div class="a dia" data-x="shape" data-s="dia"></div><div class="a sumt" data-x="text" data-t="summary"><span class="r" style="color:var(--rd)" data-t="summary.key">${rt(s.summary.key || '关键词')}</span><span class="r" style="color:var(--rd)">：</span><span class="r" data-t="summary.text">${rt(s.summary.text)}</span></div>`;
-  const rs = rects(s).map((r, k) => (s.pos && s.pos['panels.' + k]) || r);
-  (s.panels || []).forEach((p, k) => { h += panelHTML(p, k, rs[k]); });
+  const L = layoutOf(s), defaults = rects(s);
+  const rs = defaults.map((r, k) => (s.pos && s.pos['panels.' + k]) || r);
+  if (designs[L]) {
+    const x = isAtlas()?40:32, y = defaults[0].y - (L==='timeline'?38:0);
+    h += ornaments(s,L,rs,area(x,y,W-2*x,Math.max(...defaults.map(r=>r.y+r.h))-y));
+  }
+  (s.panels || []).forEach((p, k) => { h += panelHTML(p, k, rs[k],L); });
   if ((s.layout || 'row') === 'row' && s.links) rs.forEach((r, k) => {
     if (k < rs.length - 1 && s.links[k]) { const gx = r.x + r.w + 12; h += `<div class="a chev" data-x="shape" data-s="chev" style="left:${gx}px;top:${r.y + r.h / 2 - 17}px"></div>`; }
   });
+  if (s.source) h += T('source','a vsource',s.source);
+  if (isAtlas() && s.bar && L==='matrix') h += `<div class="a vtip" data-x="shape" data-s="tri-up" style="top:${s.source?614:636}px"></div>`;
   if (s.bar && isBlue()) h += `<div class="a bln" data-x="box" style="left:60px;top:692px;width:150px"></div><div class="a bdec" data-x="shape" data-s="para" style="left:212px;top:678px"></div><div class="a bdec" data-x="shape" data-s="para" style="left:236px;top:684px;height:20px;width:13px"></div><div class="a bar" data-x="bt" data-t="bar">${rt(s.bar)}</div><div class="a bdec" data-x="shape" data-s="para" style="left:1031px;top:684px;height:20px;width:13px"></div><div class="a bdec" data-x="shape" data-s="para" style="left:1050px;top:678px"></div><div class="a bln" data-x="box" style="left:1070px;top:692px;width:150px"></div>`;
   else if (s.bar) h += `<div class="a bar" data-x="bt" data-t="bar">${rt(s.bar)}</div>`;
   return h;
@@ -406,7 +962,8 @@ function endingHTML(s) {
 function slideHTML(s, i, layout) {
   const t = layout ? Object.assign({}, s, { layout }) : s;
   const body = t.type === 'cover' ? coverHTML(t) : t.type === 'outline' ? outlineHTML(t, i) : t.type === 'ending' ? endingHTML(t) : contentHTML(t, i);
-  return `<div class="sl${isBlue() ? ' blue' : ''}">${freeHTML(t, true)}${body}${freeHTML(t, false)}</div>`;
+  const style = isAtlas() ? ' atlas '+(Object.hasOwn(palettes,D.meta.palette)?D.meta.palette:'ocean') : '';
+  return `<div class="sl${style}${!isBlue() && !isAtlas() && D.slides.some(p=>paperLayouts[p.layout])?' academic':''}${t.type==='content' && paperLayouts[layoutOf(t)]?' research':''}${t.source?' cited':''}${isBlue() ? ' blue' : ''}">${freeHTML(t, true)}${body}${freeHTML(t, false)}</div>`;
 }
 function placeLoops(root) {
   root.querySelectorAll('.loop').forEach(lp => {
@@ -434,11 +991,129 @@ function mount(host, s, i, scale, layout) {
   return sl;
 }
 
+// Standalone math objects and equations that participate in panel layout.
+const mathCache = new Map();
+function mathRender(raw) {
+  if (mathCache.has(raw)) return mathCache.get(raw);
+  const result = renderEquation(raw);
+  result.src = 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(result.svg);
+  if (mathCache.size >= 120) mathCache.clear();
+  mathCache.set(raw,result);
+  return result;
+}
+function equationHTML(raw, size, path, style='', freeIndex=null) {
+  const fs=Number(size) || 24;
+  const free=freeIndex===null?'':` data-fe="${freeIndex}"`;
+  const cls=free?'a fe eqbox':'eqbox';
+  let body;
+  try {
+    const eq=mathRender(raw);
+    body=`<img data-x="math" data-pt="${fs}" alt="${esc(eq.tex)}" src="${eq.src}" style="width:${eq.width*PX(fs)}px;height:${eq.height*PX(fs)}px">`;
+  } catch(error) {
+    body=`<span class="eqerror">公式有误 · ${esc(error.message)}</span>`;
+  }
+  return `<div class="${cls}" style="${style}" data-t="${path}"${free}>${body}</div>`;
+}
+function panelMath(p,base) {
+  if (!p.equations?.length) return '';
+  const rows=p.equations.map((raw,j)=>equationHTML(raw,p.mathSize,base+'.equations.'+j));
+  return '<div class="eqgroup">'+rows.join('')+'</div>';
+}
+function mathEditor(o,free) {
+  return `<label>LaTeX 公式${free?'':'（多式之间空一行）'}<textarea id="eqtex" spellcheck="false" rows="4" placeholder="E=mc^2">${esc(free?o.tex:(o.equations||[]).join('\n\n'))}</textarea></label>
+  <label>公式字号（磅）<input id="eqpt" type="number" min="12" max="72" value="${o.mathSize||24}"></label>
+  <label>全稿公式导出<select id="eqmode"><option value="native">优先可编辑公式</option><option value="image" ${D.meta.mathMode==='image'?'selected':''}>高清图片</option></select></label>
+  <div class="muted">修改后点空白处预览。保留 LaTeX 源码，原生转换需要本地 Pandoc。</div>`;
+}
+function mathBox(im) {
+  const box=im.getBoundingClientRect();
+  const eq=mathRender(im.alt);
+  const scale=Math.min(box.width/eq.width,box.height/eq.height);
+  const w=eq.width*scale,h=eq.height*scale;
+  return {w,h,pt:scale*.75,left:box.left+(box.width-w)/2,top:box.top+(box.height-h)/2};
+}
+function checkEquations(sl,i,out) {
+  const page=sl.getBoundingClientRect();
+  for(const el of sl.querySelectorAll('.eqbox')) {
+    const im=el.querySelector('img'), t=el.dataset.t;
+    const warn=msg=>out.push({i,t,r:'equation',msg});
+    if(!im) {warn(el.textContent);continue;}
+    const b=mathBox(im);
+    if(b.pt<15.9 || b.pt<Number(im.dataset.pt)*.88)
+      warn('公式实际约 '+b.pt.toFixed(1)+' 磅，请增大公式区或按等号拆行');
+    const bounds=el.closest('.pn')?.getBoundingClientRect()||page;
+    if(b.left<bounds.left-1||b.top<bounds.top-1||b.left+b.w>bounds.right+1||b.top+b.h>bounds.bottom+1)
+      warn('公式超出所属区域');
+    if (el.classList.contains('fe')) {
+      for (const other of sl.querySelectorAll('[data-x="img"],[data-x="math"],[data-x="text"],[data-x="bt"]')) {
+        if(other===im) continue;
+        const r=other.getBoundingClientRect();
+        if (Math.min(b.left+b.w,r.right)-Math.max(b.left,r.left)>2 &&
+            Math.min(b.top+b.h,r.bottom)-Math.max(b.top,r.top)>2) {
+          warn('独立公式可能遮挡图文，请移到预留位置或改用模块公式');
+          break;
+        }
+      }
+    }
+  }
+  for(const el of sl.querySelectorAll('[data-x="text"],[data-x="bt"]')) {
+    if(/\\(?:frac|sqrt|sum|int|begin|left|mathbf|alpha|rho|sigma)\b|\$[^$\n]+\$|\\\[.*\\\]/.test(el.textContent))
+      out.push({i,t:el.closest('[data-t]')?.dataset.t,r:'equation',msg:'正文疑似有未排版的 LaTeX，请移至公式区'});
+  }
+}
+function addMathPicture(slide,im,origin,list,index,px) {
+  const b=mathBox(im);
+  if (!(b.w>0 && b.h>0)) throw new Error('第 '+(index+1)+' 页公式区没有空间');
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.ceil(b.w*4);canvas.height=Math.ceil(b.h*4);
+  canvas.getContext('2d').drawImage(im,0,0,canvas.width,canvas.height);
+  const name='RRP-Equation-'+(list.length+1);
+  slide.addImage({data:canvas.toDataURL('image/png'),x:px(b.left-origin.left),y:px(b.top-origin.top),
+    w:px(b.w),h:px(b.h),objectName:name,altText:im.alt});
+  list.push({name,index,tex:im.alt,pt:b.pt});
+}
+async function exportMath(blob,list) {
+  if (!list.length) return {blob,note:''};
+  if (!LOCAL || D.meta.mathMode==='image') return {blob,note:'。公式以高清图片保存，源式保留在替代文字中'};
+  const zip=await JSZip.loadAsync(blob);
+  const mc='http://schemas.openxmlformats.org/markup-compatibility/2006';
+  const parser=new DOMParser(), pages=new Map(),fallback=new Set();
+  let converted=0;
+  for(const item of list) {
+    const path='ppt/slides/slide'+(item.index+1)+'.xml';
+    if(!pages.has(path)) pages.set(path,parser.parseFromString(await zip.file(path).async('string'),'application/xml'));
+    const doc=pages.get(path);
+    const tag=[...doc.getElementsByTagName('p:cNvPr')].find(el=>el.getAttribute('name')===item.name);
+    if(!tag) throw new Error('无法定位导出的公式 '+item.name);
+    const pic=tag.parentNode.parentNode;
+    const off=pic.getElementsByTagName('a:off')[0],ext=pic.getElementsByTagName('a:ext')[0];
+    const request={tex:item.tex,pt:item.pt,id:tag.getAttribute('id'),x:off.getAttribute('x'),y:off.getAttribute('y'),w:ext.getAttribute('cx'),h:ext.getAttribute('cy')};
+    const response=await fetch('api/equation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request)});
+    const data=await response.json();
+    if(!response.ok) throw new Error('第 '+(item.index+1)+' 页公式转换失败，'+data.error);
+    if(!data.shape) {fallback.add(item.index+1);continue;}
+    const shape=parser.parseFromString(data.shape,'application/xml').documentElement;
+    if(shape.localName!=='sp') throw new Error('原生公式结构异常');
+    const alt=doc.createElementNS(mc,'mc:AlternateContent');
+    const choice=doc.createElementNS(mc,'mc:Choice');
+    choice.setAttributeNS('http://www.w3.org/2000/xmlns/','xmlns:a14','http://schemas.microsoft.com/office/drawing/2010/main');
+    choice.setAttribute('Requires','a14');
+    choice.append(doc.importNode(shape,true));
+    const image=doc.createElementNS(mc,'mc:Fallback');
+    pic.replaceWith(alt);image.append(pic);alt.append(choice,image);
+    converted++;
+  }
+  for(const [path,doc] of pages) zip.file(path,new XMLSerializer().serializeToString(doc));
+  const note='。原生公式 '+converted+' 个'+(fallback.size?'，第 '+[...fallback].join('、')+' 页有公式使用高清图片（多行对齐或原生转换不可用）':'');
+  return {blob:await zip.generateAsync({type:'blob',mimeType:blob.type,compression:'DEFLATE'}),note};
+}
+
 // ---------------- 自由元素、格式覆盖、位置覆盖 ----------------
 function freeHTML(s, back) {
   return (s.free || []).map((f, i) => {
     if (!!f.back !== back) return '';
     const g = `left:${f.x}px;top:${f.y}px;width:${f.w}px;height:${f.h}px;`, id = ` data-fe="${i}"`;
+    if (f.k === 'math') return equationHTML(f.tex,f.mathSize,'free.'+i,g,i);
     if (f.k === 'text') return `<div class="a fe ft" data-x="text" data-t="free.${i}.html"${id} style="${g}${f.fill ? 'background:' + esc(f.fill) + ';' : ''}${f.line ? 'border:1.5px solid ' + esc(f.line) + ';' : ''}">${rt(f.html)}</div>`;
     if (f.k === 'img') return figSrc(f.fig) ? `<img class="a fe" data-x="img" data-t="free.${i}"${id} src="${esc(figSrc(f.fig))}" alt="" style="${g}object-fit:contain">` : `<div class="a fe" data-x="box" data-t="free.${i}"${id} style="${g}border:2px dashed #bfbfbf"></div>`;
     if (f.k === 'arrow') return `<div class="a fe" data-x="shape" data-s="rarr" data-t="free.${i}"${id} style="${g}background:${esc(f.fill || 'var(--rd)')};clip-path:polygon(0 30%,68% 30%,68% 0,100% 50%,68% 100%,68% 70%,0 70%)"></div>`;
@@ -496,15 +1171,17 @@ function pointsOf(p) {
   if (p.table && p.table.rows && p.table.rows.length > 1) p.table.rows.slice(1).forEach(r => o.push({ h: pt(r[0]), d: r.slice(1).map(pt).join(' / ') }));
   if (p.flow) p.flow.stages.forEach(g => (g.steps || []).forEach(x => o.push({ h: pt(x.t), d: pt(x.d) })));
   (p.rows || []).forEach(w => { if (w.text) o.push({ h: pt(w.tag), d: pt(w.text) }); (w.items || []).forEach(t => o.push({ h: '', d: pt(t) })); });
+  if (p.result) o.push({ h: '', d: pt(p.result) });
   if (p.note) o.push({ h: '', d: pt(p.note) });
   return o;
 }
 const ptxt = x => x.h ? x.h + '：' + x.d : x.d;
-function contentOf(s) { const o = {}; ['layout', 'panels', 'widths', 'links', 'bar', 'st', 'pos'].forEach(k => { if (s[k] !== undefined) o[k] = clone(s[k]); }); return o; }
+function contentOf(s) { const o = {}; ['layout', 'panels', 'widths', 'links', 'via', ...paperExtras, 'bar', 'st', 'pos'].forEach(k => { if (s[k] !== undefined) o[k] = clone(s[k]); }); return o; }
 function exprs(s) {
   if (s.type !== 'content') return [];
   const P = s.panels || [], figs = [];
   P.forEach(p => { (p.rows || []).forEach(w => { if (w.fig) figs.push({ fig: w.fig, title: pt(w.tag) }); }); if (p.fig) figs.push({ fig: p.fig, title: pt(p.title) }); if (p.flow) p.flow.stages.forEach(g => (g.steps || []).forEach(x => { if (x.fig) figs.push({ fig: x.fig, title: pt(x.t) }); })); });
+  P.forEach(p => (p.extraFigs || []).forEach(fig => figs.push({fig,title:pt(p.title)})));
   const groups = P.map(p => ({ title: pt(p.title), pts: pointsOf(p) })).filter(g => g.pts.length);
   const all = groups.flatMap(g => g.pts), out = [];
   const fp = f => ({ title: f.title || '图', fig: f.fig });
@@ -533,17 +1210,46 @@ function exprs(s) {
 }
 function lookList(s) {
   const L = [{ key: 'cur', name: '当前', why: '', s: null }];
+  if (s.type==='content' && !s.pos && s.layout!=='auto' && fitsDesign('auto',s.panels.length) &&
+      !s.panels.some(complexPanel) && !s.links?.some(Boolean) && !paperExtras.some(k=>s[k]) && !s.via?.some(Boolean))
+    L.push({key:'auto',name:'按图文内容排布',why:'保留原有证据，按实显尺寸重排',s:{layout:'auto',panels:s.panels,st:s.st}});
   (s.variants || []).forEach((v, k) => L.push({ key: 'v' + k, name: v.name, why: v.why || '', s: v.s, by: v.by }));
-  exprs(s).forEach(v => L.push(v));
+  if (s.type==='content' && !s.panels.some(complexPanel) && !paperLayouts[s.layout] && !s.via?.some(Boolean) && !s.links?.some(Boolean)) {
+    for (const [key,why] of [['detail','整幅图放大阅读'],['plates','两组图分别给出判断'],['inspect','主图配右侧分项解读'],['studies','按研究内容分组'],['sequence','按相同口径比较指标']]) {
+      if (fitsDesign(key,s.panels.length) && (key==='inspect' ? s.panels[0].fig : s.panels.some(p=>p.fig)))
+        L.push({key,name:designs[key][0],why,s:{layout:key,panels:s.panels,st:s.st}});
+    }
+  }
+  if (s.type === 'content' && !paperLayouts[s.layout] && (isAtlas() || designs[s.layout])) {
+    for (const key of ['focus','bridge','terrace','ledger','tracks','profile','tasks','matrix','timeline']) {
+      if (key===s.layout || !fitsDesign(key,s.panels.length) || s.panels.some(p=>p.rows)) continue;
+      if (key==='ledger' && !s.panels[0].table) continue;
+      if (key==='tracks' && s.panels.some(p=>p.table || p.flow)) continue;
+      if (key==='matrix' && s.panels.slice(1).some(p=>p.fig || p.flow || p.steps || p.table || p.badges || p.kpis)) continue;
+      if (key==='timeline' && !s.panels.every(p=>p.tag)) continue;
+      const why = key==='timeline' ? '仅用于有先后顺序的阶段' : '保留原图和文字';
+      L.push({key,name:designs[key][0],why,s:{layout:key,panels:s.panels,st:s.st}});
+    }
+  }
+  if (paperLayouts[s.layout]) {
+    const names=s.panels.length===2?['plates','inspect']:['studies','sequence','stages'];
+    for (const key of names) {
+      if (key===s.layout || !fitsDesign(key,s.panels.length)) continue;
+      if (key==='stages' && !s.panels.every(p=>p.tag)) continue;
+      if (paperExtras.some(k=>k!=='arrows' && s[k])) continue;
+      L.push({key,name:designs[key][0],why:'换版后重新核对关系',s:{layout:key,panels:s.panels,st:s.st}});
+    }
+  }
+  if (!s.panels?.some(p=>p.equations?.length)) exprs(s).forEach(v=>L.push(v));
   return L;
 }
-function lookSlide(s, v) { if (!v || !v.s) return s; const t = Object.assign({}, s); ['layout', 'panels', 'widths', 'links', 'st', 'pos'].forEach(k => delete t[k]); return Object.assign(t, clone(v.s)); }
+function lookSlide(s, v) { if (!v || !v.s) return s; const t = Object.assign({}, s); ['layout', 'panels', 'widths', 'links', 'via', ...paperExtras, 'st', 'pos'].forEach(k => delete t[k]); return Object.assign(t, clone(v.s)); }
 function applyLook(v) {
   if (!v || !v.s) return;
   commit(() => {
     const s = S(), prev = { name: '换之前', why: '刚才的版本', s: contentOf(s), by: 'prev' };
     s.variants = [prev].concat((s.variants || []).filter(x => x.by !== 'prev' && JSON.stringify(x.s) !== JSON.stringify(v.s))).slice(0, 8);
-    ['layout', 'panels', 'widths', 'links', 'st', 'pos'].forEach(k => delete s[k]);
+    ['layout', 'panels', 'widths', 'links', 'via', ...paperExtras, 'st', 'pos'].forEach(k => delete s[k]);
     Object.assign(s, clone(v.s));
   }, `已换成“${v.name}”，可撤销`);
   sel = null;
@@ -559,7 +1265,11 @@ function syncState(k) {
 function normDeck(d) {
   d.assets = d.assets || {}; d.notes = d.notes || []; d.requests = d.requests || []; d.chapters = d.chapters || [];
   d.meta = Object.assign({ title: '', school: '', kind: '', reporter: '', date: '', logo: '' }, d.meta || {});
-  d.slides.forEach((s, i) => { if (!s.id) s.id = 'i' + i; });
+  d.slides.forEach((s, i) => {
+    if (!s.id) s.id = 'i' + i;
+    if (s.type==='content' && !s.layout && !s.pos && !s.links?.some(Boolean) &&
+        s.panels?.some(p=>p.fig) && !s.panels.some(complexPanel) && fitsDesign('auto',s.panels.length)) s.layout='auto';
+  });
   return d;
 }
 async function detectLocal() {
@@ -729,7 +1439,16 @@ function renderPanel() {
   else if (tab === 'notes') p.innerHTML = notesPane();
   else if (tab === 'lint') p.innerHTML = lintPane();
   else p.innerHTML = talkPane();
-  if (tab === 'looks') { const L = lookList(S()); p.querySelectorAll('.look').forEach(b => { const m = b.querySelector('.mini'); if (b.dataset.v != null) mount(m, lookSlide(S(), L[+b.dataset.v]), cur, m.clientWidth / W || 0.11); else mount(m, S(), cur, m.clientWidth / W || 0.11, b.dataset.l); }); }
+  if (tab === 'looks') { const L = lookList(S()); p.querySelectorAll('.look').forEach(b => { const m = b.querySelector('.mini'); if (b.dataset.v != null) {
+    const page=lookSlide(S(),L[+b.dataset.v]);
+    const sl=mount(m,page,cur,1);
+    const checks=[...imageChecks(sl,page),...evidenceChecks(sl,page)];
+    if (checks.some(x=>x.r==='smallfig')) {
+      b.insertAdjacentHTML('beforeend','<div class="sizewarn">小图风险，建议换版或拆页</div>');
+    }
+    else if (checks.some(x=>x.r==='density')) b.insertAdjacentHTML('beforeend','<div class="sizewarn">检查图旁留白或重复说明</div>');
+    sl.style.transform='scale('+(m.clientWidth/W || 0.11)+')';
+  } else mount(m, S(), cur, m.clientWidth / W || 0.11, b.dataset.l); }); }
 }
 function looksPane() {
   const s = S(), w = Math.floor(($('#panel').clientWidth - 28 - 10) / 2) || 146;
@@ -741,7 +1460,7 @@ function looksPane() {
     <div class="sec"><h3>全稿</h3><button id="applyall">把这个设计用到同类型的所有页</button></div>`;
   }
   const L = lookList(s);
-  return `<div class="sec"><h3><span>表达方式</span><span>同一内容，不同呈现</span></h3>
+  return `${styleControls()}<div style="height:12px"></div><div class="sec"><h3><span>表达方式</span><span>同一内容，不同呈现</span></h3>
   <div class="looks">${L.map((v, k) => `<button class="look vlook${k === 0 ? ' on' : ''}" data-v="${k}">${mini}<div>${esc(v.name)}${v.by === 'ai' ? '<span class="badge">AI</span>' : ''}</div>${v.why ? `<div class="why">${esc(v.why)}</div>` : ''}</button>`).join('')}</div>
   <div class="muted" style="margin-top:8px">点一个方案就换成它，可撤销。因果链、流程箭头必须有原文依据，所以不自动生成，交给 AI 按原文设计。</div></div>
   <div class="sec"><h3>让 AI 重新设计</h3><textarea id="vwant" rows="2" placeholder="可选：想要的方向，例如“做成因果链”“突出两组对比”"></textarea>
@@ -757,13 +1476,44 @@ function posHTML() {
   return `<div class="sec"><h3><span>位置与大小</span><span>${root.startsWith('panels.') ? '模块 ' + (+root.split('.')[1] + 1) : ''}</span></h3>${geoHTML(r)}
   ${moved || fmtd ? `<div class="row" style="margin-top:8px">${moved ? '<button id="resetpos">恢复默认位置</button>' : ''}${fmtd ? '<button id="resetst">清除格式</button>' : ''}</div>` : ''}</div>`;
 }
+function styleControls() {
+  const select = (id,label,key,opts) => `<label for="${id}">${label}</label><select id="${id}" data-m="${key}">${Object.entries(opts).map(([v,n])=>`<option value="${v}"${D.meta[key]===v?' selected':''}>${n}</option>`).join('')}</select>`;
+  return select('mstyle','全稿风格','style',{navy:'A 藏青学术风',blue:'B 蓝色答辩风',atlas:'C 图文答辩风'})+
+    (isAtlas()?select('mpalette','主题色','palette',palettes)+select('mhead','页眉','head',heads):'');
+}
+function slideFields(s) {
+  const field = (k,label) => `<label>${label}<input data-slide-field="${k}" value="${esc(getP(s,k)||'')}"></label>`;
+  let h = fitsDesign(s.layout,s.panels.length) ? '' : '<p class="muted">当前模块数与版式不匹配，暂按网格显示。</p>';
+  if (s.layout==='matrix' || s.layout==='bridge') h += field('axis','竖排标题');
+  if (s.layout==='ledger') h += field('axis','表下首列标题（填写后按表列对齐）');
+  if (s.layout==='timeline') h += '<p class="muted">时间轴仅用于已确认先后顺序的阶段，每个模块的短标签填写时期。</p>';
+  if (s.layout==='matrix') {
+    h += '<p class="muted">第一块是核心逻辑，其余四块按行排列。只填材料中有依据的关系，留空不画线。</p>';
+    for(let j=0;j<3;j++) h += field('via.'+j,`模块${CN[j]} → ${CN[j+1]}（建议六字内）`);
+  }
+  if (paperLayouts[s.layout]) h+=paperFields(s,field);
+  return h+field('source','页内出处（可空）');
+}
+function panelFields(p) {
+  const field = (k,label) => `<label>${label}<input data-panel-field="${k}" value="${esc(p[k]||'')}"></label>`;
+  return field('tag','短标签 / 阶段') + field('result','本组结论');
+}
+function galleryControls(p,assets) {
+  return `<details><summary>组图 · 共 ${1+(p.extraFigs?.length||0)} 张</summary>
+    <label>每行列数（留空自动）<input data-panel-field="cols" type="number" min="1" max="13" value="${esc(p.cols||'')}"></label>
+    ${(p.extraFigs||[]).map((id,j)=>`<button data-drop-fig="${j}">移除图 ${j+2} · ${esc(id)}</button>`).join('')}
+    <p class="muted">点下方素材追加。替换时先选画布中的图片，再点上方素材。</p>
+    <div class="assets">${assets.map(([id,a])=>`<button class="asset" data-append-fig="${esc(id)}" title="${esc(a.cap)}"><img src="${esc(figSrc(id))}" alt="${esc(a.cap)}"></button>`).join('')}</div></details>`;
+}
+
 function editPane() {
   const s = S();
   const fm = sel && sel.match(/^free\.(\d+)/);
   if (fm && s.free && s.free[+fm[1]]) {
-    const f = s.free[+fm[1]], nm = { text: '文本框', rect: '矩形', round: '圆角矩形', oval: '椭圆', arrow: '箭头', line: '直线', img: '图片' }[f.k] || '元素';
+    const f = s.free[+fm[1]], nm = { text: '文本框', rect: '矩形', round: '圆角矩形', oval: '椭圆', arrow: '箭头', line: '直线', img: '图片', math:'公式' }[f.k] || '元素';
     return `<div class="sec"><h3>${nm}</h3>${geoHTML(f)}
-     <div class="muted" style="margin-top:8px">${f.k === 'text' ? '双击文字输入；选中几个字后用上方工具栏改字体、颜色、高亮。' : '用上方“填充”“边框”改颜色；拖动四周的小方块调整大小，按住 Shift 保持比例。'}</div>
+     ${f.k==='math'?mathEditor(f,true):''}
+     <div class="muted" style="margin-top:8px">${f.k === 'math' ? '拖动公式到预留区域。空间不足时请扩大边框或拆行。' : f.k === 'text' ? '双击文字输入；选中几个字后用上方工具栏改字体、颜色、高亮。' : '用上方“填充”“边框”改颜色；拖动四周的小方块调整大小，按住 Shift 保持比例。'}</div>
      <div class="row" style="margin-top:10px"><button data-arr="front">置顶</button><button data-arr="back">置底</button><button data-arr="del">删除</button><button id="fdup">复制</button></div></div>
      ${f.k === 'img' ? `<div class="sec"><h3>换图</h3><div class="assets">${Object.entries(D.assets).map(([id, a]) => `<button class="asset${f.fig === id ? ' on' : ''}" data-ffig="${esc(id)}" title="${esc(a.cap)}"><img src="${esc(figSrc(id))}" alt="${esc(a.cap)}"></button>`).join('')}</div></div>` : ''}`;
   }
@@ -771,35 +1521,41 @@ function editPane() {
     const k = +sel.split('.')[1], p = s.panels[k];
     if (p) {
       const assets = Object.entries(D.assets);
+      const selectedFig = sel.includes('.extraFigs.') ? getP(s,sel) : p.fig;
       return posHTML() + `<div class="sec"><h3>模块 ${k + 1}</h3>
       <label for="ptitle">标题</label><input id="ptitle" value="${esc(p.title || '')}">
+      ${!p.rows ? panelFields(p) : ''}
+      ${s.layout==='auto'?'<label>对照组名（相邻可比对象填相同名称）<input data-panel-field="compare" value="'+esc(p.compare||'')+'"></label><label><input type="checkbox" id="leadfig" '+(p.lead?'checked':'')+'> 优先放大本组的图</label>':''}
+      ${!complexPanel(p)?'<details '+(p.equations?.length?'open':'')+'><summary>数学公式</summary>'+mathEditor(p,false)+'</details>':''}
       ${p.items ? `<label for="pitems">要点（每行一条）</label><textarea id="pitems" rows="4">${esc((p.items || []).join('\n'))}</textarea>` : ''}
       ${p.note != null ? `<label for="pnote">红框说明</label><textarea id="pnote" rows="2">${esc(p.note)}</textarea>` : ''}
       <div class="row" style="margin-top:10px"><button id="pleft">左移</button><button id="pright">右移</button><button id="phl">${p.hl ? '取消强调' : '红框强调'}</button></div>
       <div class="row" style="margin-top:6px">${p.items ? '' : '<button id="padditems">加要点</button>'}<button id="pdel">删除模块</button><button id="padd">新增模块</button></div></div>
       <div class="sec"><h3><span>图片</span><span>${p.fig ? '点击替换' : '点击添加'}</span></h3>
-      <div class="assets">${assets.map(([id, a]) => `<button class="asset${p.fig === id ? ' on' : ''}" data-fig="${esc(id)}" title="${esc(a.cap)}"><img src="${esc(figSrc(id))}" alt="${esc(a.cap)}"></button>`).join('')}</div>
-      <div class="row" style="margin-top:8px">${p.fig ? '<button id="pnofig">移除图片</button>' : ''}<label class="muted" style="margin:0;flex:1"><input type="file" id="upfig" accept="image/png,image/jpeg,image/webp" style="font-size:13px"></label></div>
-      ${p.fig && D.assets[p.fig] ? `<label for="figcap">图片说明（Claude 据此理解图）</label><input id="figcap" value="${esc(D.assets[p.fig].cap)}">` : ''}</div>`;
+      <div class="assets">${assets.map(([id, a]) => `<button class="asset${selectedFig === id ? ' on' : ''}" data-fig="${esc(id)}" title="${esc(a.cap)}"><img src="${esc(figSrc(id))}" alt="${esc(a.cap)}"></button>`).join('')}</div>
+      ${!p.rows && p.fig ? galleryControls(p,assets) : ''}
+      <div class="row" style="margin-top:8px">${p.fig ? '<button id="pnofig">移除主图</button>' : ''}<label class="muted" style="margin:0;flex:1"><input type="file" id="upfig" accept="image/png,image/jpeg,image/webp" style="font-size:13px"></label></div>
+      ${selectedFig && D.assets[selectedFig] ? `<label for="figcap">所选图片说明</label><input id="figcap" value="${esc(D.assets[selectedFig].cap)}">${roleSelect(selectedFig)}` : ''}</div>`;
     }
   }
   if (sel) {
     const v = getP(s, sel);
     if (typeof v === 'string') return posHTML() + `<div class="sec"><h3>所选文字</h3><textarea id="seltx" rows="5">${esc(pt(v))}</textarea>${RICH.test(v) ? '<div class="muted">这段文字带格式；在这里修改会去掉局部格式，想保留就在画布上双击修改。</div>' : ''}<div class="muted" style="margin-top:6px">也可以在画布上双击文字直接修改。</div><button id="selnote" style="margin-top:10px">给这段文字加批注</button></div>`;
   }
-  if (s.type === 'content') return `<div class="sec"><h3>本页</h3>
+  if (s.type === 'content') return `<div class="sec"><h3>本页</h3>${styleControls()}
    <label for="ech">所属章节</label><select id="ech">${D.chapters.map((c, k) => `<option value="${k}"${k === s.ch ? ' selected' : ''}>${CN[k]}、${esc(c)}</option>`).join('')}</select>
-   ${isBlue() ? `<label for="etitle">页面标题（页眉显示为“${secNo(s)} 标题”）</label><input id="etitle" value="${esc(s.title || '')}" placeholder="${esc(D.chapters[s.ch] || '')}">` : ''}
+   ${isBlue() || isAtlas() ? `<label for="etitle">页面标题（页眉显示为“${secNo(s)} 标题”）</label><input id="etitle" value="${esc(s.title || '')}" placeholder="${esc(D.chapters[s.ch] || '')}">` : ''}
    <label for="ekey">关键句标签</label><input id="ekey" value="${esc((s.summary || {}).key || '')}">
-   <label for="esum">关键句（写结论，不写标题）</label><textarea id="esum" rows="2">${esc((s.summary || {}).text || '')}</textarea>
+   <label for="esum">关键句（可省略，图下已有判断时不重复）</label><textarea id="esum" rows="2">${esc((s.summary || {}).text || '')}</textarea>
    <label for="ebar">底部结论条（可空）</label><textarea id="ebar" rows="2">${esc(s.bar || '')}</textarea>
-   <label for="earr">模块排列（只调整位置，换内容表达请到“版式”）</label><select id="earr">${LAYOUTS.content.map(([k, n]) => `<option value="${k}"${(s.layout || 'row') === k ? ' selected' : ''}>${n}</option>`).join('')}</select>
-   ${(s.panels || []).length > 1 ? `<div class="muted" style="margin-top:8px">模块之间的箭头只在有真实先后、输入或验证关系时打开：</div><div class="row" style="margin-top:6px">${(s.panels || []).slice(0, -1).map((_, k) => `<button data-link="${k}">${s.links && s.links[k] ? '去掉' : '加'} ${k + 1}→${k + 2} 箭头</button>`).join('')}</div>` : ''}
+   <label for="earr">模块排列（只调整位置，换内容表达请到“版式”）</label><select id="earr">${LAYOUTS.content.map(([k, n]) => `<option value="${k}"${fitsDesign(k,s.panels.length) && !(paperLayouts[k] && s.panels.some(complexPanel))?'':' disabled'}${(s.layout || 'row') === k ? ' selected' : ''}>${n}${designs[k]?' · '+designs[k][1]+(designs[k][2]!==designs[k][1]?'–'+designs[k][2]:'')+' 块':''}</option>`).join('')}</select>
+   ${slideFields(s)}
+   ${(s.panels || []).length > 1 && layoutOf(s)==='row' ? `<div class="muted" style="margin-top:8px">模块之间的箭头只在有真实先后、输入或验证关系时打开：</div><div class="row" style="margin-top:6px">${(s.panels || []).slice(0, -1).map((_, k) => `<button data-link="${k}">${s.links && s.links[k] ? '去掉' : '加'} ${k + 1}→${k + 2} 箭头</button>`).join('')}</div>` : ''}
    ${s.pos || s.st ? '<div class="row" style="margin-top:8px">' + (s.pos ? '<button id="resetallpos">恢复所有元素的默认位置</button>' : '') + (s.st ? '<button id="resetallst">清除本页所有格式</button>' : '') + '</div>' : ''}
    <button id="padd" style="margin-top:10px">新增模块</button></div><div class="muted">在画布上点选模块可以拖动、缩放，或改标题、要点和图片；上方工具栏可插入文本框、形状和图片。</div>`;
   return `<div class="sec"><h3>封面与全稿信息</h3>
-   <label for="mstyle">版式风格</label><select id="mstyle"><option value="navy"${isBlue() ? '' : ' selected'}>A 藏青学术风（组会、文献、课题汇报）</option><option value="blue"${isBlue() ? ' selected' : ''}>B 蓝色答辩风（项目、开题、结题、毕业答辩）</option></select>
-   ${[['title', '汇报题目'], ['school', '学校/单位'], ['kind', '汇报类型'], ['reporter', '汇报人'], ['date', '日期']].concat(isBlue() ? [['field', '研究方向（封面）'], ['label', '页眉右侧标签']] : []).map(([k, n]) => `<label for="m_${k}">${n}</label><input id="m_${k}" data-m="${k}" value="${esc(D.meta[k] || '')}">`).join('')}
+   ${styleControls()}
+   ${[['title', '汇报题目'], ['school', '学校/单位'], ['kind', '汇报类型'], ['reporter', '汇报人'], ['date', '日期']].concat(isBlue() ? [['field', '研究方向（封面）'], ['label', '页眉右侧标签']] : isAtlas() ? [['label','页眉右侧标签']] : []).map(([k, n]) => `<label for="m_${k}">${n}</label><input id="m_${k}" data-m="${k}" value="${esc(D.meta[k] || '')}">`).join('')}
    <label for="logo">校徽图片</label><input type="file" id="logo" accept="image/png,image/jpeg,image/webp">
    <label for="chs">章节（每行一个）</label><textarea id="chs" rows="4">${esc(D.chapters.join('\n'))}</textarea></div>`;
 }
@@ -821,40 +1577,184 @@ function talkPane() {
 }
 
 // ---------------- 规则体检 ----------------
+// 用与导出相同的等比缩放计算实占尺寸。缩略图负责预加载，体检和换版共用。
+const figureRoles = {
+  plot: ['曲线或数据图', 520, 245],
+  composite: ['多子图或多色标', 760, 225],
+  diagram: ['带标注的示意图', 540, 205],
+  photo: ['形貌或照片', 225, 105],
+  icon: ['无读数的小标识', 0, 0]
+};
+function figureRole(a) {
+  if (figureRoles[a.role]) return a.role;
+  const name=a.cap||'';
+  if (/多子图|组图|模量曲面|多色标/.test(name)) return 'composite';
+  if (/曲线|频率|散点|柱状|折线|拟合|色谱|误差棒|分布图/.test(name)) return 'plot';
+  if (/边界条件|载荷|尺寸标注|接线|系统框图/.test(name)) return 'diagram';
+  return '';
+}
+function roleSelect(id) {
+  const a=D.assets[id];
+  return '<label>素材用途（全稿）<select id="figrole"><option value="">根据图注判断</option>'+
+    Object.entries(figureRoles).map(([k,[name]])=>'<option value="'+k+'"'+(a.role===k?' selected':'')+'>'+name+'</option>').join('')+'</select></label>';
+}
+const loadedSizes=new Map();
+let refreshCheck,reflow;
+$('#thumbs').addEventListener('load', e=>{
+  const im=e.target;
+  if (!im.naturalWidth || loadedSizes.has(im.getAttribute('src'))) return;
+  loadedSizes.set(im.getAttribute('src'),[im.naturalWidth,im.naturalHeight]);
+  if (D.slides.some(s=>s.layout==='auto')) {
+    clearTimeout(reflow);
+    reflow=setTimeout(()=>{renderThumbs(); renderStage();},70);
+  }
+  lintCache=null;
+  if (tab==='lint' || tab==='looks') {
+    clearTimeout(refreshCheck);
+    refreshCheck=setTimeout(()=>{if(tab==='lint'||tab==='looks') renderPanel();},100);
+  }
+},true);
+function fitImage(r,nw,nh) {
+  const scale=Math.min(r.width/nw,r.height/nh);
+  return {w:nw*scale,h:nh*scale,scale};
+}
+function imageChecks(sl,s) {
+  const issues=[];
+  for (const im of sl.querySelectorAll('img[data-x="img"]')) {
+    const t=im.closest('[data-t]')?.dataset.t;
+    if (!t) continue;
+    const ref=getP(s,t), asset=D.assets[typeof ref==='string'?ref:ref?.fig]||{};
+    const name=pt(asset.cap || im.alt || '图片').slice(0,24);
+    const [nw,nh]=im.naturalWidth?[im.naturalWidth,im.naturalHeight]:loadedSizes.get(im.getAttribute('src'))||[0,0];
+    if (!nw) {
+      issues.push({t,r:'structure',msg:name+' 尚未载入，请检查图源后重查'});
+      continue;
+    }
+    const box=im.getBoundingClientRect(), {w,h,scale}=fitImage(box,nw,nh);
+    const role=figureRole(asset), [,mw,mh]=figureRoles[role]||['',250,120];
+    const width=asset.minWidth??mw, height=asset.minHeight??mh;
+    const tooSmall=w+1<width || h+1<height;
+    const strip=im.closest('.vp.track,.vp.core,.rows,.flow') && h<220 && ['plot','diagram','composite'].includes(role);
+    const loose=w<box.width*.48 && h<210;
+    const size=Math.round(w)+' × '+Math.round(h);
+    if (tooSmall || strip || (role!=='icon' && loose)) {
+      const advice=role==='composite'?'按子图拆开，保留各自色标':strip||loose?'移出窄行，紧邻对应说明或单列主图':'扩大图区或拆页';
+      issues.push({t,r:'smallfig',msg:name+' 实显 '+size+' px。'+advice});
+    }
+    const fill=w*h/(box.width*box.height);
+    if(!tooSmall && !loose && role!=='icon' && fill<.52 && box.width*box.height-w*h>38000)
+      issues.push({t,r:'density',msg:name+' 只占预留图区的 '+Math.round(100*fill)+'%。'+(w<box.width*.8?'收窄该栏，空间留给相邻证据':'横图改用较宽的区域，说明紧跟图下')});
+    if (scale>96/150) issues.push({t,r:'lowres',msg:name+' 约 '+Math.round(96/scale)+' dpi，检查原图细节'});
+  }
+  return issues;
+}
+
+// Only flag observable waste. A big chart, an equation or a deliberate pause needs no filler.
+function evidenceChecks(sl,s){
+  const issues=[], seen=new Map();
+  const flag=(t,msg)=>issues.push({t,r:'density',msg});
+  const repeated=(v,t)=>{
+    const key=pt(v).replace(/[\s，。、？！,.!?]/g,'');
+    if(key.length<9) return;
+    if(seen.has(key)) flag(t,'与'+seen.get(key)+'重复，保留一处，另一处改写观察依据或删掉');
+    else seen.set(key,t==='summary.text'?'总述':'前面的说明');
+  };
+  repeated(s.summary?.text,'summary.text');
+  s.panels.forEach((p,k)=>{
+    const b='panels.'+k;
+    repeated(p.result,b+'.result');
+    (p.items||[]).forEach((v,j)=>repeated(v,b+'.items.'+j));
+    if(s.layout==='auto' && p.compare && p.compare===s.panels[k-1]?.compare) {
+      const a=s.panels[k-1].table?.rows?.[0], bHead=p.table?.rows?.[0];
+      if (JSON.stringify(a)!==JSON.stringify(bHead))
+        flag(b,'两组表头不一致，请确认指标、顺序和单位可比');
+    }
+    if(s.layout==='auto' && p.compare && ![s.panels[k-1],s.panels[k+1]].some(q=>q?.compare===p.compare))
+      flag(b,'找不到相邻的同组对照，请核对顺序和对照组名');
+    if(['studies','auto'].includes(s.layout) && !complexPanel(p) &&
+        !p.fig && !p.table?.rows?.length && !p.equations?.length && !p.items?.length && !p.result && !p.note)
+      flag(b,'只有题目，缺少能区分本项的操作、条件或证据。资料不足时合并');
+  });
+  repeated(s.bar,'bar');
+  if(s.layout==='converge' && sl.querySelectorAll('.pconditions').length>1 && s.summary?.text && s.bar)
+    flag('summary.text','上下都有总述，中间还有多行条件。核对是否把同一限制写了多次，可把共用条件收成一行或参数表');
+  return issues;
+}
 const RULES = {
+  density:{n:'图文疏密与重复',fix:'先合并重复的条件和判断，让图注紧邻对应图。按图的形状分配宽高，优先扩大难读细节或合并弱证据。禁止添加虚构数据、箭头或空标题填空。'},
+  equation: { n:'公式排版', fix:'检查 LaTeX 语法、上下标和原式，放大或拆分过长的公式，保留变量、单位、编号和含义。' },
+  smallfig: { n: '图片太小或放错位置', fix:'将读数图移出横条或分项行，用主图与紧邻说明。多子图须拆分时保留原图，按构型或工况拆页，不可丢图、拉伸或改小读数要求。' },
+  structure: { n: '版式与材料不匹配', fix: '核对模块数量、缺图和连接词，改选适合材料的版式' },
   nosum: { n: '缺少关键句', fix: '补一句写结论的关键句（summary），用“做了什么、发现了什么”的句式' },
   long: { n: '条目不够简练', fix: '把过长的要点压缩到 30 字以内，保留数据和结论，删掉过程描述' },
   many: { n: '条目过多', fix: '把要点归并到 4 条以内，次要内容并入底部结论条或删去' },
   ovf: { n: '文字拥挤或溢出', fix: '精简文字或调整版式，让所有内容在模块内放得下且留白均匀' },
   red: { n: '红色强调过多', fix: '红色强调保留最多 3 处，只用于关键结论和核心数据' },
   nofig: { n: '整页只有文字', fix: '把文字改成可视化结构（因果链 steps、表格 table、数字卡片 kpis 或编号要点 badges），或从素材库中选一张相关的图' },
-  lowres: { n: '图片分辨率偏低', fix: '把这张图放到更大的模块或改为只放一张图的版式；如素材库有更清晰的同类图则替换' }
+  lowres: { n: '图片分辨率偏低', fix: '重新提取同一幅高分辨率原图。放大低像素图不会恢复细节' }
 };
 function lint() {
   if (lintCache) return lintCache;
   const out = [], m = $('#measure');
   D.slides.forEach((s, i) => {
-    if (s.type !== 'content') return;
-    if (!s.summary || !s.summary.text) out.push({ i, r: 'nosum', t: null, msg: '本页没有关键句' });
-    let red = s.summary && s.summary.text ? 1 : 0;
+    if (s.type !== 'content') {
+      if (s.free?.some(f=>f.k==='math')) checkEquations(mount(m,s,i,1),i,out);
+      return;
+    }
+    const paper = paperLayouts[layoutOf(s)];
+    const localClaim = s.panels.some(p=>p.result || p.note) || (paper && (s.panels.some(p=>p.items?.length) || (s.layout==='studies' && s.panels.every(p=>p.title))));
+    if (!s.summary?.text && !localClaim && !s.bar) out.push({ i, r: 'nosum', t: null, msg: '本页没有关键句' });
+    let red = s.summary?.text && (s.summary.key || /color:/.test(s.summary.text)) ? 1 : 0;
     (s.panels || []).forEach((p, k) => {
       (p.items || []).forEach((t, j) => { t = pt(t); if (t.replace(/\s/g, '').length > 32) out.push({ i, r: 'long', t: `panels.${k}.items.${j}`, msg: `“${t.slice(0, 14)}…”共 ${t.replace(/\s/g, '').length} 字` }); });
       if ((p.items || []).length > 4) out.push({ i, r: 'many', t: `panels.${k}`, msg: `模块“${p.title}”有 ${p.items.length} 条要点` });
       red += (p.kpis || []).filter(x => x.hot).length + ((p.table && p.table.red) || []).length + (p.hl ? 1 : 0) + (p.note ? 1 : 0) + (p.steps || []).filter(x => x.hl).length;
     });
     if (red > 3) out.push({ i, r: 'red', t: null, msg: `本页有 ${red} 处红色强调` });
-    if (!(s.panels || []).some(p => p.fig || p.rows || p.table || p.kpis || p.steps || p.badges || p.flow)) out.push({ i, r: 'nofig', t: null, msg: '没有图、表或结构图' });
+    if (!(s.panels || []).some(p => p.equations?.length || p.fig || p.rows || p.table || p.kpis || p.steps || p.badges || p.flow) && !s.free?.some(f=>f.k==='math')) out.push({ i, r: 'nofig', t: null, msg: '没有图、表或结构图' });
     const sl = mount(m, s, i, 1);
+    checkEquations(sl,i,out);
+    const warn = (msg,t=null) => out.push({ i, r:'structure', t, msg });
+    if (paperLayouts[s.layout] && s.panels.some(complexPanel)) warn('该版式用于普通图组，当前复杂模块按网格显示');
+    if (paper) {
+      const panels=[...sl.querySelectorAll('.paper')];
+      for (const [j,node] of panels.entries()) {
+        const a=node.getBoundingClientRect();
+        for (const other of panels.slice(j+1)) {
+          const b=other.getBoundingClientRect();
+          if (Math.min(a.right,b.right)-Math.max(a.left,b.left)>2 && Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2)
+            warn('内容区域重叠，请检查图片和说明的位置',node.dataset.t);
+        }
+      }
+      if (s.layout==='route' && !s.bar && (hasReason(s,'left') || hasReason(s,'right'))) warn('未填写底部结论，不画向下的箭头');
+      if (s.layout==='gap' && !s.limits?.length) warn('请填写指向右侧问题的具体缺口，或改为并列比较');
+      if (s.layout==='converge' && s.bands?.some(b=>b && (b.left||b.text||b.right) && !(b.left&&b.text&&b.right))) warn('汇聚条件不完整，未绘制该行箭头');
+      if (s.layout==='synthesis' && s.trace?.length && !sl.querySelector('.ptrace')) warn('核对底部关系链的对象和连接词');
+      for (const key of Object.keys(paperSlots(s))) {
+        if (hasReason(s,key) && !sl.querySelector('[data-slot="'+key+'"]')) warn('连线空间不足或缺少终点，请核对 '+paperSlots(s)[key]);
+      }
+      sl.querySelectorAll('.paper,.ptxt,.plead,.pissue,.pexplain,.ptaskname,.tb>div').forEach(el=>{
+        const b=el.getBoundingClientRect(), u=sl.getBoundingClientRect();
+        if (el.scrollHeight>el.clientHeight+3 || el.scrollWidth>el.clientWidth+3 || b.left<u.left-1 || b.right>u.right+1 || b.bottom>u.bottom+1)
+          out.push({i,r:'ovf',t:el.closest('[data-t]')?.dataset.t,msg:'核对区域尺寸和文字 '+el.textContent.slice(0,18)});
+      });
+    }
+    if (!fitsDesign(s.layout,(s.panels||[]).length)) warn('模块数量不符，暂按网格显示。请增删模块或改选排列');
+    if (s.layout==='matrix' && s.panels.some(p=>p.rows)) warn('四模块页需拆成一个概况和四个独立模块');
+    if (s.layout==='ledger' && !s.panels[0]?.table) warn('上表下图的首块应放对照表');
+    else if (s.layout==='ledger' && s.axis && s.panels[0].table.rows[0]?.length!==s.panels.length)
+      warn('表格数据列数与图组数不一致，请逐列核对');
+    if (s.layout==='matrix' && s.via?.some(Boolean) && sl.querySelectorAll('.vedge').length!==s.via.filter(Boolean).length) warn('关系线空间不足，请恢复模块位置');
+    sl.querySelectorAll('.ph0').forEach(e => warn('图片缺失，请核对素材编号',e.closest('.fig').dataset.t));
+    sl.querySelectorAll('.vtext,.vstatement,.vkey,.vsource,.vp .vheading,.vp .vresult,.vp .vevidence,.vp .vdetails,.atlas .bar,.vp .vintro,.vp .vunitbody,.vp .vrail').forEach(e=>{
+      if (e.scrollHeight>e.clientHeight+3 || e.scrollWidth>e.clientWidth+3 || (e.closest('.vsum') && e.offsetHeight>64))
+        out.push({i,r:'ovf',t:e.closest('[data-t]')?.dataset.t,msg:'请精简文字或放大区域 '+e.textContent.slice(0,18)});
+    });
     sl.querySelectorAll('.pb').forEach(pb => {
       const pn = pb.closest('.pn');
       if (pb.scrollHeight > pb.clientHeight + 3 || pb.scrollWidth > pb.clientWidth + 3) out.push({ i, r: 'ovf', t: pn.dataset.t, msg: `模块“${(s.panels[+pn.dataset.t.split('.')[1]] || {}).title || ''}”内容放不下` });
     });
-    sl.querySelectorAll('.fig img').forEach(im => {
-      const r = im.getBoundingClientRect(), nw = im.naturalWidth, nh = im.naturalHeight;
-      if (!nw) return; const k = Math.min(r.width / nw, r.height / nh), shown = nw * k;
-      const dpi = nw / (shown / 96 * 1);
-      if (dpi < 150) out.push({ i, r: 'lowres', t: im.closest('.fig').dataset.t, msg: `原图约 ${Math.round(dpi)} dpi（铺满屏幕时）` });
-    });
+    [...imageChecks(sl,s),...evidenceChecks(sl,s)].forEach(issue=>out.push({i,...issue}));
   });
   m.innerHTML = '';
   lintCache = out; return out;
@@ -863,20 +1763,24 @@ function lintPane() {
   const L = lint(), by = {};
   L.forEach(x => { (by[x.r] = by[x.r] || []).push(x); });
   const keys = Object.keys(by);
-  return `<div class="sec"><h3><span>按 skill 规则检查全稿</span><button id="relint">重新检查</button></h3>${keys.length ? '' : '<div class="muted">没有发现问题。</div>'}</div>` + keys.map(r => `<div class="sec"><h3><span>${RULES[r].n}（${by[r].length}）</span><button data-fixrule="${r}" ${aiOn() ? '' : 'disabled'}>让 AI 改完同类问题</button></h3>${by[r].map(x => `<button class="iss" data-gi="${x.i}" data-gt="${esc(x.t || '')}"><b>第 ${x.i + 1} 页</b><span>${esc(x.msg)}</span></button>`).join('')}</div>`).join('') + `<div class="muted">图片分辨率按铺满 1080p 屏幕估算；字数、条目数、红色数量按 research-report-ppt 的规则。</div>`;
+  return `<div class="sec"><h3><span>按 skill 规则检查全稿</span><button id="relint">重新检查</button></h3>${keys.length ? '' : '<div class="muted">没有发现问题。</div>'}</div>` + keys.map(r => `<div class="sec"><h3><span>${RULES[r].n}（${by[r].length}）</span><button data-fixrule="${r}" ${aiOn() ? '' : 'disabled'}>让 AI 改完同类问题</button></h3>${by[r].map(x => `<button class="iss" data-gi="${x.i}" data-gt="${esc(x.t || '')}"><b>第 ${x.i + 1} 页</b><span>${esc(x.msg)}</span></button>`).join('')}</div>`).join('') + `<div class="muted">尺寸按 1280 × 720 画布上的实际图像估算，分辨率按导出物理尺寸计算。放映时再核对轴名、图例与色标；字数、条目数、红色数量按 research-report-ppt 的规则。</div>`;
 }
 
 // ---------------- Claude ----------------
 const RULE_TXT = `你是“科研PPT工作台”里的修改助手，遵守 research-report-ppt 规范：
 1. 只改用户要求或批注涉及的部分，其余字段（id、type、ch、layout、links、widths、fig 等）原样保留。
-2. 关键句(summary.text)写结论（做了什么、发现了什么），不写标题；每页一个主题。
+2. 每页一个主题。总述和底条都可省略。图下已有具体判断时，不必再重复。双栏图版可以直接从图开始。
 3. 要点 items 每条不超过 30 个汉字，每个模块不超过 4 条；不放孤立单句，补充说明并入模块或底部结论条 bar。
 4. 所有数据、术语、结论只能来自页面已有内容和素材说明，不编造数字、文献、实验或关系；links 和箭头只表示真实的先后、输入或验证关系。
 5. 图片只能用素材库里的 id；不能生成新图片。若批注要求改进图片而素材库没有合适的图：可换版式放大、改用自绘结构（steps 因果链/流程、table、kpis、badges），并在 reply 中说明需要用户上传什么样的图。
 6. 红色强调（kpis.hot、table.red、panel.hl、steps.hl、note）每页合计不超过 3 处。
-7. 用中文；全稿风格统一。`;
-const SCHEMA = `页面 JSON 结构：{id,type:"content",ch:章节序号,layout:"row|mainL|mainR|stack|grid",links?:[1或0,...模块间箭头],widths?:[比例...],summary:{key:"关键词",text:"关键句"},bar:"底部结论条，可空",talk?:"讲稿",
-panels:[{title,style?:"tab",hl?:true,fig?:"素材id",items?:["要点"],marker?:"tri",note?:"红框说明",
+7. 用中文；全稿风格统一。保留原有的图组、图号、来源、短标签和本组结论。各模块的 extraFigs 是 fig 后面的附图，按原顺序保留。
+8. 章节式版面用已有论文素材。并列结果不连线，确有传递关系才在 arrows 中为对应位置写依据，禁止按序号推断因果。保持 phases、bands、problem、limits、trace 和 arrows 的指向，调整顺序后重新核查。
+9. 先确定听众应看见的差别及其证据，删去重复条件。不要从版式名称反推内容。按实际图形和图例分配空间，普通图文页可用 auto，lead 标出难读主图，相邻同口径比较用相同 compare，真实传递在 arrows.to2 等写依据。标题与图表就近解释，精确数字用原表，材料不足就合并。载荷图、曲线、多子图不要塞进说明行或流程节点。detail 单图通栏，inspect 主图和右侧说明，plates 双栏，synthesis 左主图右两组，sequence 并列或递进，studies 分行，stages 里程碑，route 两侧归纳，purpose 双目标，gap 研究缺口，converge 条件汇聚。检查所需实显尺寸，放不下就拆页。arrows 的键为 forward、reverse（双栏），left、right（两翼），joint（双目标），to2、to3 等（同一行相邻项）。有依据才填写。
+10. 数学式用普通模块的 equations 字符串数组，保留 LaTeX 结构和原式含义，JSON 反斜杠须转义。不要把源码写进正文。公式相邻处解释符号、条件和单位。
+11. 其他版式按内容选用。matrix 为一个核心逻辑和四个分项，via 只填写经核实的传递关系；focus 中间主图、两翼分述；bridge 两栏对照；timeline 只用于有序阶段；terrace 上三下二；ledger 首块是表格，axis 非空时每个数据列配一个图组；tracks 分行；profile 首块为左栏概况；tasks 首块为总目标。`;
+const SCHEMA = `页面 JSON 结构：{id,type:"content",ch:章节序号,layout:"auto|row|mainL|mainR|stack|grid|matrix|focus|bridge|timeline|terrace|ledger|tracks|profile|tasks|converge|purpose|gap|route|studies|plates|synthesis|stages|sequence|inspect|detail",arrows?:{位置:依据},phases?:[阶段],bands?:[{left,text,right}],problem?:问题,limits?:[缺口],trace?:[对象,关系词,对象],source?:"页内出处",axis?:"竖题",via?:["仅matrix，1到2、2到3、3到4的实际关系，留空不连"],links?:[1或0,...模块间箭头],widths?:[比例...],summary?:{key:"关键词",text:"关键句"},bar:"底部结论条，可空",talk?:"讲稿",
+panels:[{title,lead?:true,compare?:"相邻同口径的组名",equations?:["LaTeX"],mathSize?:磅数,tag?:"短标签或阶段",result?:"本组结论",extraFigs?:["附图id"],cols?:数字,style?:"tab",hl?:true,fig?:"素材id",items?:["要点"],marker?:"tri",note?:"红框说明",
  table?:{rows:[["表头",...],[...]],red:[[行,列]]},
  kpis?:[{v:"−35.4%",l:"标签",s:"补充",hot?:true}],
  steps?:[{t:"步骤名",d:"说明",hl?:true}],links?:["连接词"...],dir?:"v",
@@ -886,7 +1790,7 @@ const strip = s => { const o = clone(s); delete o.variants; return o; };
 function deckCtx(s) {
   const i = D.slides.indexOf(s);
   const near = [D.slides[i - 1], D.slides[i + 1]].filter(Boolean).map(x => ({ id: x.id, type: x.type, summary: x.summary && x.summary.text, bar: x.bar }));
-  return { 汇报题目: D.meta.title, 章节: D.chapters, 当前章节: s.ch != null ? D.chapters[s.ch] : null, 相邻页: near, 素材库: Object.entries(D.assets).map(([id, a]) => ({ id, 说明: a.cap })) };
+  return { 汇报题目: D.meta.title, 章节: D.chapters, 当前章节: s.ch != null ? D.chapters[s.ch] : null, 相邻页: near, 素材库: Object.entries(D.assets).map(([id, a]) => ({ id, 说明: a.cap, 用途: figureRole(a), 最低宽度:a.minWidth, 最低高度:a.minHeight })) };
 }
 function validSlide(v, old) {
   if (!v || typeof v !== 'object' || Array.isArray(v)) throw { code: 'invalid', message: '返回的页面格式不对' };
@@ -896,13 +1800,42 @@ function validSlide(v, old) {
   if (!LAYOUTS.content.some(l => l[0] === s.layout)) s.layout = old.layout || 'row';
   if (typeof s.ch !== 'number' || !D.chapters[s.ch]) s.ch = old.ch;
   const str = x => typeof x === 'string' ? x.slice(0, 300) : (x == null ? '' : String(x).slice(0, 300));
-  s.summary = s.summary && typeof s.summary === 'object' ? { key: str(s.summary.key) || '关键词', text: str(s.summary.text) } : old.summary;
+  s.summary = s.summary && typeof s.summary === 'object' ? { key: str(s.summary.key) || (paperLayouts[s.layout]?'':'关键词'), text: str(s.summary.text) } : old.summary;
   s.bar = str(s.bar);
   if (typeof v.title === 'string' && v.title.trim()) s.title = str(v.title); else if (old.title) s.title = old.title; else delete s.title;
+  if (paperLayouts[s.layout]) {
+    const moved=s.panels.some((p,j)=>p.fig!==old.panels[j]?.fig || p.title!==old.panels[j]?.title);
+    if (moved && JSON.stringify(s.arrows)===JSON.stringify(old.arrows)) delete s.arrows;
+    if (!moved && s.arrows===undefined && old.arrows && s.layout===old.layout) s.arrows=clone(old.arrows);
+    if (s.layout===old.layout && s.panels.length===old.panels.length) {
+      for(const key of paperExtras) if(key!=='arrows' && s[key]===undefined && old[key]!==undefined) s[key]=clone(old[key]);
+    }
+    for(const [key,max] of [['limits',3],['phases',5],['trace',5]]) if(s[key]!=null) {
+      if(!Array.isArray(s[key]) || s[key].length>max) throw {code:'invalid',message:'请核对'+key+'的数量'};
+      s[key]=s[key].map(str);
+    }
+    if (s.bands && !Array.isArray(s.bands)) throw {code:'invalid',message:'请核对汇聚条件'};
+    if (s.bands) s.bands=s.bands.slice(0,2).filter(Boolean).map(b=>({left:str(b.left),text:str(b.text),right:str(b.right)}));
+  }
+  if (s.source===undefined && old.source) s.source=old.source;
+  for (const k of ['axis','source']) if (s[k]!=null) s[k]=str(s[k]);
+  if (!fitsDesign(s.layout,s.panels.length)) throw {code:'invalid',message:'模块数量与所选版式不匹配'};
+  if (s.layout==='matrix' && Array.isArray(s.via)) s.via=s.via.slice(0,3).map(str); else delete s.via;
   s.panels = s.panels.slice(0, 6).map(p => {
     const q = { title: str(p.title) };
     if (p.style === 'tab') q.style = 'tab'; if (p.hl) q.hl = true; if (p.nonum) q.nonum = true; if (p.marker === 'tri') q.marker = 'tri'; if (p.dir === 'v') q.dir = 'v';
+    if (Array.isArray(p.equations)) {
+      if (p.equations.some(x=>typeof x!=='string')) throw {code:'invalid',message:'公式须为 LaTeX 字符串'};
+      q.equations=p.equations.slice();
+      if(Number.isFinite(p.mathSize)) q.mathSize=p.mathSize;
+    }
     if (p.fig && D.assets[p.fig]) q.fig = p.fig;
+    if (p.tag) q.tag=str(p.tag);
+    if (p.lead) q.lead=true;
+    if (p.compare) q.compare=str(p.compare);
+    if (p.result) q.result=str(p.result);
+    if (q.fig && Array.isArray(p.extraFigs)) q.extraFigs=p.extraFigs.filter(id=>D.assets[id]);
+    if (Number.isInteger(p.cols)) q.cols=p.cols;
     if (Array.isArray(p.items) && p.items.length) q.items = p.items.slice(0, 8).map(str);
     if (p.note) q.note = str(p.note);
     if (p.table && Array.isArray(p.table.rows) && p.table.rows.length) q.table = { rows: p.table.rows.slice(0, 12).map(r => (Array.isArray(r) ? r : []).slice(0, 7).map(str)), red: Array.isArray(p.table.red) ? p.table.red.filter(a => Array.isArray(a) && a.length === 2) : [] };
@@ -913,6 +1846,8 @@ function validSlide(v, old) {
     if (p.flow && Array.isArray(p.flow.stages)) q.flow = { stages: p.flow.stages.slice(0, 4).map(g => ({ label: str(g.label), loop: g.loop ? str(g.loop) : undefined, steps: (g.steps || []).slice(0, 5).map(k => ({ t: str(k.t), d: str(k.d), fig: k.fig && D.assets[k.fig] ? k.fig : undefined })) })), links: (p.flow.links || []).map(str) };
     return q;
   });
+  if (old.panels.some(p=>p.equations?.length) && !s.panels.some(p=>p.equations?.length))
+    throw {code:'invalid',message:'返回的页面丢失了公式，请核对后重试'};
   s.links = Array.isArray(s.links) ? s.links.slice(0, s.panels.length - 1).map(x => x ? 1 : 0) : undefined;
   if (!Array.isArray(s.widths) || s.widths.length !== s.panels.length || s.widths.some(x => typeof x !== 'number' || x <= 0)) delete s.widths;
   if (typeof s.talk !== 'string') s.talk = old.talk;
@@ -970,18 +1905,25 @@ async function aiFixRule(r) {
 let popT = null;
 function labelOf(t) {
   if (!t) return '整页';
+  if (t.includes('.equations.') || (t.startsWith('free.') && getP(S(),t)?.k==='math')) return '数学公式';
   if (t === 'summary' || t.startsWith('summary')) return '关键句';
   if (t === 'bar') return '底部结论条';
+  if (t.startsWith('limits.')) return '研究缺口';
+  if (t.startsWith('phases.')) return '路线阶段';
+  if (t.startsWith('trace.')) return '验证关系';
+  if (t === 'source') return '页内出处';
+  if (t === 'axis') return '竖排标题';
+  if (t.startsWith('via.')) return '模块间关系';
   if (t.startsWith('@meta')) return '封面信息';
   const m = t.match(/^panels\.(\d+)(?:\.(.+))?$/);
-  if (m) { const p = (S().panels || [])[+m[1]] || {}; const part = m[2] || ''; const what = part === 'fig' ? '图片' : part === 'title' ? '标题' : part.startsWith('items') ? '要点 ' + (+part.split('.')[1] + 1) : part.startsWith('table') ? '表格' : part.startsWith('kpis') ? '数字卡片' : part.startsWith('steps') ? '步骤' : part.startsWith('badges') ? '编号要点' : part.startsWith('flow') ? '流程' : part === 'note' ? '红框说明' : '整个模块'; return `模块“${p.title || m[1]}”的${what}`; }
+  if (m) { const p = (S().panels || [])[+m[1]] || {}; const part = m[2] || ''; const what = part.startsWith('extraFigs.') ? '组图第 '+(+part.split('.')[1]+2)+' 张' : part === 'result' ? '本组结论' : part === 'tag' ? '短标签' : part === 'fig' ? '图片' : part === 'title' ? '标题' : part.startsWith('items') ? '要点 ' + (+part.split('.')[1] + 1) : part.startsWith('table') ? '表格' : part.startsWith('kpis') ? '数字卡片' : part.startsWith('steps') ? '步骤' : part.startsWith('badges') ? '编号要点' : part.startsWith('flow') ? '流程' : part === 'note' ? '红框说明' : '整个模块'; return `模块“${p.title || m[1]}”的${what}`; }
   return t;
 }
 function openPop(t, cx, cy, rx, ry) {
   popT = { t, x: rx, y: ry };
   const p = $('#pop'); p.style.display = 'block';
   $('#popwho').textContent = '批注：' + labelOf(t);
-  const isFig = /\.fig$/.test(t || '');
+  const isFig = /\.(fig|extraFigs\.\d+)$/.test(t || '');
   const chips = isFig ? ['图片不清楚', '换一张更能说明结论的图', '图太小，放大', '图与文字对不上'] : ['不够简练', '没写出结论', '数据要突出', '换个说法更通顺', '这里的关系没有依据'];
   $('#popchips').innerHTML = chips.map(c => `<button class="chip" type="button">${c}</button>`).join('');
   $('#poptx').value = ''; $('#autoai').checked = autoAI;
@@ -1118,18 +2060,35 @@ async function exportPptx() {
   if (typeof PptxGenJS === 'undefined') { toast('导出组件没有加载成功，请刷新后再试'); return; }
   setAsk({ text: '正在生成 PPTX…', busy: true });
   try {
+    const formulas=[];
+    // Export can be requested before the first preview has loaded.
+    const sources=new Set(D.slides.filter(s=>s.layout==='auto').flatMap(s=>s.panels.flatMap(p=>[p.fig,...(p.extraFigs||[])]).map(figSrc)).filter(Boolean));
+    await Promise.all([...sources].filter(src=>!loadedSizes.has(src)).map(async src=>{
+      const im=new Image(); im.src=src; await im.decode();
+      loadedSizes.set(src,[im.naturalWidth,im.naturalHeight]);
+    }));
     const pptx = new PptxGenJS(); pptx.layout = 'LAYOUT_WIDE'; pptx.title = D.meta.title;
     const m = $('#measure'), px = v => +(v / 96).toFixed(3), cache = {};
     for (let i = 0; i < D.slides.length; i++) {
       const s = D.slides[i], sl = mount(m, s, i, 1), O = sl.getBoundingClientRect(), slide = pptx.addSlide();
+      const invalid=sl.querySelector('.eqerror');
+      if(invalid) throw new Error('第 '+(i+1)+' 页'+invalid.textContent);
+      await Promise.all([...sl.querySelectorAll('img')].map(im=>im.decode()));
       slide.background = isBlue() && BGB ? { data: BGB } : { color: 'FFFFFF' };
       for (const e of sl.querySelectorAll('[data-x]')) {
         const k = e.dataset.x, r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+        if (k==='math') {addMathPicture(slide,e,O,formulas,i,px);continue;}
         if (!r.width || !r.height) continue;
         const pos = { x: px(r.left - O.left), y: px(r.top - O.top), w: px(r.width), h: px(r.height) };
+        if (k === 'edge') {
+          const [x,y,u,v] = e.dataset.points.split(',').map(Number);
+          slide.addShape('line',{x:px(Math.min(x,u)),y:px(Math.min(y,v)),w:px(Math.abs(u-x)),h:px(Math.abs(v-y)),
+            flipH:u<x,flipV:v<y,line:{color:rgb(cs.backgroundColor),width:1.5,endArrowType:'triangle'}});
+          continue;
+        }
         if (k === 'img') {
           const src = e.getAttribute('src'); if (!src) continue;
-          const nw = e.naturalWidth || 1, nh = e.naturalHeight || 1, f = Math.min(r.width / nw, r.height / nh), w = nw * f, h = nh * f;
+          const {w,h}=fitImage(r,e.naturalWidth,e.naturalHeight);
           cache[src] = cache[src] || await dataURL(src);
           slide.addImage({ data: cache[src], x: px(r.left - O.left + (r.width - w) / 2), y: px(r.top - O.top + (r.height - h) / 2), w: px(w), h: px(h) });
           continue;
@@ -1137,12 +2096,13 @@ async function exportPptx() {
         const fill = rgb(cs.backgroundColor), bw = parseFloat(cs.borderTopWidth) || 0, line = bw && cs.borderTopStyle !== 'none' ? rgb(cs.borderTopColor) : null;
         const shp = e.dataset.s;
         if (k === 'shape') {
-          const map = { para: 'parallelogram', dia: 'diamond', sq: 'rect', tri: 'triangle', chev: 'chevron', rarr: 'rightArrow', darr: 'downArrow', 'tri-up': 'triangle', oval: 'ellipse' };
+          const map = { larr:'leftArrow', plus:'plus', hex:'hexagon', point:'rightArrow', para: 'parallelogram', dia: 'diamond', sq: 'rect', tri: 'triangle', chev: 'chevron', rarr: 'rightArrow', darr: 'downArrow', 'tri-up': 'triangle', oval: 'ellipse' };
           const o = Object.assign({}, pos);
           if (shp === 'sq' && cs.borderRadius === '50%') { slide.addShape('ellipse', Object.assign(o, { fill: { color: fill || '0070C0' }, line: { type: 'none' } })); continue; }
           if (shp === 'sq') { o.line = { color: rgb(cs.borderTopColor) || 'E60012', width: 1.5 }; o.fill = { type: 'none' }; }
           else o.fill = { color: fill || 'E60012' };
           if (shp === 'tri') o.rotate = 90;
+          if (shp!=='sq' && (isAtlas() || designs[s.layout])) o.line={type:'none'};
           slide.addShape(map[shp] || 'rect', o); continue;
         }
         if (k === 'box' || k === 'bt' || k === 'text') {
@@ -1159,19 +2119,28 @@ async function exportPptx() {
         const tp = { x: px(r.left - O.left + pl), y: px(r.top - O.top + ptop), w: px(r.width - pl - pr), h: px(r.height - ptop - pb) };
         const maxFs = Math.max(...[e, ...e.querySelectorAll('span')].map(x => parseFloat(getComputedStyle(x).fontSize) || 0));
         const one = (cs.whiteSpace === 'nowrap' || r.height - ptop - pb < maxFs * 1.75) && !runs.some(x => x.options.breakLine);
-        if (one) { const ex = tp.w * 0.1; tp.w = +(tp.w + ex).toFixed(3); if (align === 'center') tp.x = +(tp.x - ex / 2).toFixed(3); else if (align === 'right') tp.x = +(tp.x - ex).toFixed(3); }
+        if (one && !isAtlas() && !designs[s.layout]) {
+          // 单行预留字体替换空间，但不能让文本框超出投影片。
+          const left=tp.x, right=px(W)-tp.x-tp.w;
+          const room=align==='center'?2*Math.min(left,right):align==='right'?left:right;
+          const ex=Math.max(0,Math.min(tp.w*.1,room));
+          tp.w=+(tp.w+ex).toFixed(3);
+          if (align!=='left') tp.x=+(tp.x-ex/(align==='center'?2:1)).toFixed(3);
+        }
         const glow = cs.textShadow && cs.textShadow !== 'none' ? rgb(cs.textShadow) : null;
         if (glow) runs.forEach(x => { x.options.glow = { size: 6, opacity: 0.75, color: glow }; });
-        slide.addText(runs, Object.assign(tp, { align, valign, margin: [0, 2, 0, 2], wrap: !one || align !== 'left', paraSpaceBefore: 0, paraSpaceAfter: 0, lineSpacingMultiple: 1.0 }));
+        const precise = isAtlas() || !!designs[s.layout];
+        slide.addText(runs, Object.assign(tp, { align, valign, margin: precise ? 0 : [0, 2, 0, 2], wrap: !one || (!precise && align !== 'left'), paraSpaceBefore: 0, paraSpaceAfter: 0, lineSpacingMultiple: 1.0 }));
       }
       if (s.talk) slide.addNotes(s.talk);
     }
     m.innerHTML = '';
-    const blob = await pptx.write({ outputType: 'blob' });
+    const {blob,note}=await exportMath(await pptx.write({ outputType:'blob' }),formulas);
     if (downloads && !LOCAL) setAsk({ text: '请在弹出的确认框里保存文件。', busy: false });
     const said = await saveBlob(pt(D.meta.title || '科研汇报').replace(/[\\/:*?"<>|]/g, '').slice(0, 60) + '.pptx', blob);
-    setAsk({ text: said, btns: [['关闭', () => setAsk(null)]] });
+    setAsk({ text: said+note, btns: [['关闭', () => setAsk(null)]] });
   } catch (e) {
+    $('#measure').innerHTML='';
     const c = e && e.code;
     setAsk({ text: c === 'declined' ? '已取消保存。' : '导出没有完成：' + ((e && e.message) || '未知错误'), btns: [['关闭', () => setAsk(null)]] });
   }
@@ -1241,8 +2210,20 @@ $('#panel').addEventListener('click', async e => {
   if (b.id === 'sendall') { queueReq('notes', null, '', D.notes.filter(n => n.st === 'open')); return; }
   if (b.dataset.link != null) { const k = +b.dataset.link; commit(() => { const x = S(); x.links = x.links || []; x.links[k] = x.links[k] ? 0 : 1; }); return; }
   if (b.id === 'applyall') { const l = s.layout; commit(() => D.slides.forEach(x => { if (x.type === s.type) x.layout = l; }), '已统一同类型页面的版式'); return; }
-  if (b.dataset.fig) { const k = +sel.split('.')[1]; commit(() => { S().panels[k].fig = b.dataset.fig; }); return; }
-  if (b.id === 'pnofig') { const k = +sel.split('.')[1]; commit(() => { delete S().panels[k].fig; }); return; }
+  if (b.dataset.appendFig) {
+    const p = s.panels[+sel.split('.')[1]];
+    commit(() => { if (!p.fig) p.fig=b.dataset.appendFig; else (p.extraFigs ||= []).push(b.dataset.appendFig); });
+    return;
+  }
+  if (b.dataset.dropFig != null) {
+    const p = s.panels[+sel.split('.')[1]];
+    commit(() => p.extraFigs.splice(+b.dataset.dropFig,1)); return;
+  }
+  if (b.dataset.fig) { const k = +sel.split('.')[1]; commit(() => { const p=S().panels[k]; if (/^panels\.\d+\.extraFigs\.\d+$/.test(sel)) setP(S(),sel,b.dataset.fig); else p.fig=b.dataset.fig; }); return; }
+  if (b.id === 'pnofig') { const k = +sel.split('.')[1]; commit(() => { const p=S().panels[k]; if (p.extraFigs?.length) p.fig=p.extraFigs.shift(); else delete p.fig; }); return; }
+  if (['pleft','pright','pdel','padd'].includes(b.id) && hasPanelLinks(s)) {
+    toast('模块顺序会改变箭头含义，请先清空本页的连线依据'); return;
+  }
   if (b.id === 'pleft' || b.id === 'pright') { const k = +sel.split('.')[1], j = k + (b.id === 'pleft' ? -1 : 1); if (j < 0 || j >= s.panels.length) return; commit(() => { const p = S().panels; [p[k], p[j]] = [p[j], p[k]]; }); sel = 'panels.' + j; markSel(); return; }
   if (b.id === 'phl') { const k = +sel.split('.')[1]; commit(() => { S().panels[k].hl = !S().panels[k].hl; }); return; }
   if (b.id === 'pdel') { const k = +sel.split('.')[1]; if (s.panels.length < 2) { toast('至少保留一个模块'); return; } commit(() => { S().panels.splice(k, 1); }); sel = null; return; }
@@ -1264,25 +2245,76 @@ $('#panel').addEventListener('click', async e => {
 $('#panel').addEventListener('change', e => {
   const t = e.target, s = S(), k = sel && sel.startsWith('panels.') ? +sel.split('.')[1] : -1;
   if (t.dataset.geo) { const root = movRoot(sel); const r = getRect(root); if (!r) return; r[t.dataset.geo] = +t.value; setRect(root, r); return; }
-  if (t.id === 'mstyle') { commit(() => { D.meta.style = t.value === 'blue' ? 'blue' : 'navy'; D.slides.forEach(x => { if (x.type === 'cover') x.layout = t.value === 'blue' ? 'defense' : 'band'; if (x.type === 'ending') x.layout = t.value === 'blue' ? 'defense' : 'classic'; }); }, t.value === 'blue' ? '已换成蓝色答辩风' : '已换成藏青学术风'); return; }
+  if (t.id === 'mstyle') {
+    commit(() => {
+      D.meta.style = t.value;
+      for (const slide of D.slides) {
+        if (slide.type!=='cover' && slide.type!=='ending') continue;
+        const standard = slide.type==='cover' ? 'band' : 'classic';
+        if (!slide.layout || [standard,'defense'].includes(slide.layout)) slide.layout = isBlue() ? 'defense' : standard;
+      }
+    }, '已切换全稿风格');
+    return;
+  }
+  if (t.id==='eqmode') {commit(()=>{D.meta.mathMode=t.value;});return;}
+  if (t.id==='eqtex'||t.id==='eqpt') {
+    const free=sel.startsWith('free.'), obj=free?getP(s,sel):s.panels[k];
+    commit(()=>{
+      if (t.id==='eqpt') obj.mathSize=Math.max(12,Math.min(72,+t.value || 24));
+      else if (free) obj.tex=t.value.trim();
+      else if (t.value.trim()) obj.equations=t.value.trim().split(/\n[ \t]*\n+/).map(x=>x.trim());
+      else delete obj.equations;
+    });
+    return;
+  }
+  if (t.id==='leadfig') { commit(()=>{ if(t.checked) s.panels[k].lead=true; else delete s.panels[k].lead; }); return; }
+  if (t.dataset.panelField) { commit(() => { const p = S().panels[k], field = t.dataset.panelField;
+    if (!t.value.trim()) delete p[field]; else p[field] = field==='cols' ? +t.value : t.value.trim();
+  }); return; }
+  if (t.dataset.paperList) {
+    const k=t.dataset.paperList, vals=t.value.split('\n').map(x=>x.trim()).filter(Boolean);
+    if (vals.length && !(k==='limits'?vals.length<=3:k==='trace'?[3,5].includes(vals.length):vals.length>=3 && vals.length<=5)) {
+      toast('请按标注的行数填写，原内容已保留'); renderPanel(); return;
+    }
+    commit(()=>{ if (vals.length) s[k]=vals; else delete s[k]; });
+    return;
+  }
+  if (t.dataset.slideField) {
+    commit(() => { const slide=S();
+      if (t.dataset.slideField.startsWith('via.')) slide.via ||= ['','',''];
+      if (t.dataset.slideField.startsWith('bands.')) slide.bands ||= [{},{}];
+      setP(slide,t.dataset.slideField,t.value.trim());
+    });
+    return;
+  }
   if (t.id === 'etitle') { commit(() => { if (t.value.trim()) S().title = t.value.trim(); else delete S().title; }); return; }
-  if (t.id === 'earr') { commit(() => { const x = S(); x.layout = t.value; if (x.pos) Object.keys(x.pos).forEach(p => { if (p.startsWith('panels.')) delete x.pos[p]; }); }); return; }
+  if (t.id === 'earr') { commit(() => { const x = S();
+    if (x.layout!==t.value && (paperLayouts[x.layout] || ['bridge','matrix','ledger'].includes(x.layout))) {
+      x.variants = [{name:'换之前',why:'含原有标题和关系',s:contentOf(x),by:'prev'},...(x.variants||[]).filter(v=>v.by!=='prev')].slice(0,8);
+      for (const key of [...paperExtras,'via']) delete x[key];
+    }
+    x.layout = t.value; if (x.pos) Object.keys(x.pos).forEach(p => { if (p.startsWith('panels.')) delete x.pos[p]; }); }); return; }
   if (t.id === 'autoai2') { autoAI = t.checked; try { localStorage.setItem(KEY + '-auto', autoAI ? '1' : '0'); } catch (er) {} return; }
   if (t.id === 'ptitle') commit(() => { S().panels[k].title = t.value; });
   else if (t.id === 'pitems') commit(() => { S().panels[k].items = t.value.split('\n').map(x => x.trim()).filter(Boolean); });
   else if (t.id === 'pnote') commit(() => { S().panels[k].note = t.value; });
-  else if (t.id === 'figcap') commit(() => { D.assets[s.panels[k].fig].cap = t.value; });
+  else if (t.id === 'figrole') commit(()=>{
+    const asset=D.assets[sel.includes('.extraFigs.') ? getP(s,sel) : s.panels[k].fig];
+    if(t.value) asset.role=t.value; else delete asset.role;
+  });
+  else if (t.id === 'figcap') commit(() => { D.assets[sel.includes('.extraFigs.') ? getP(s,sel) : s.panels[k].fig].cap = t.value; });
   else if (t.id === 'seltx') commit(() => setP(S(), sel, t.value));
   else if (t.id === 'ech') commit(() => { S().ch = +t.value; });
   else if (t.id === 'ekey') commit(() => { S().summary = Object.assign({}, S().summary, { key: t.value }); });
-  else if (t.id === 'esum') commit(() => { S().summary = Object.assign({ key: '关键词' }, S().summary, { text: t.value }); });
+  else if (t.id === 'esum') commit(() => { S().summary = Object.assign({ key: paperLayouts[S().layout]?'':'关键词' }, S().summary, { text: t.value }); });
   else if (t.id === 'ebar') commit(() => { S().bar = t.value; });
   else if (t.dataset.m) commit(() => { D.meta[t.dataset.m] = t.value; });
   else if (t.id === 'chs') commit(() => { D.chapters = t.value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 8); });
   else if (t.id === 'talk') commit(() => { S().talk = t.value; });
   else if (t.id === 'upfig' || t.id === 'logo') {
     const f = t.files[0]; if (!f) return;
-    addAsset(f).then(a => { const id = 'u' + Date.now().toString(36); commit(() => { D.assets[id] = a; if (t.id === 'logo') D.meta.logo = id; else S().panels[k].fig = id; }, '图片已加入素材库'); });
+    const imagePath = /^panels\.\d+\.extraFigs\.\d+$/.test(sel) ? sel : 'panels.'+k+'.fig';
+    addAsset(f).then(a => { const id = 'u' + Date.now().toString(36); commit(() => { D.assets[id] = a; if (t.id === 'logo') D.meta.logo = id; else setP(s, imagePath, id); }, '图片已加入素材库'); });
   }
 });
 function shrink(f, max) {
@@ -1427,6 +2459,9 @@ function fmt(cmd, val) {
 }
 function arrange(cmd) {
   const root = movRoot(sel);
+  if (cmd==='del' && root?.startsWith('panels.') && hasPanelLinks(S())) {
+    toast('删除模块会改变箭头含义，请先清空本页的连线依据'); return;
+  }
   if (!root || !root.startsWith('free.')) {
     if (cmd === 'del' && sel && /^panels\.\d+/.test(sel)) { const k = +sel.split('.')[1]; if (S().panels.length < 2) { toast('至少保留一个模块'); return; } commit(() => { S().panels.splice(k, 1); const s = S(); if (s.pos) Object.keys(s.pos).forEach(p => { if (p.startsWith('panels.')) delete s.pos[p]; }); }, '已删除模块，可撤销'); sel = null; renderAll(); return; }
     toast(cmd === 'del' ? '先点选要删除的模块、文本框、形状或图片' : '置顶/置底用于插入的文本框、形状和图片'); return;
@@ -1445,7 +2480,7 @@ function arrange(cmd) {
 function insertFree(k, extra) {
   if (ED) ED.finish(true);
   const bl = isBlue(), NV = bl ? '#0070c0' : '#0f2d69', RD = bl ? '#c00000' : '#e60012', LT = bl ? '#f2f6fb' : '#eef2f8';
-  const base = { text: { w: 420, h: 64, html: '双击输入文字' }, rect: { w: 260, h: 130, fill: LT, line: NV }, round: { w: 260, h: 130, fill: LT, line: NV }, oval: { w: 170, h: 170, fill: LT, line: NV }, arrow: { w: 130, h: 46, fill: RD }, line: { w: 320, h: 3, fill: NV }, img: { w: 520, h: 340 } }[k];
+  const base = { math:{w:540,h:125,tex:'E=mc^2',mathSize:26}, text: { w: 420, h: 64, html: '双击输入文字' }, rect: { w: 260, h: 130, fill: LT, line: NV }, round: { w: 260, h: 130, fill: LT, line: NV }, oval: { w: 170, h: 170, fill: LT, line: NV }, arrow: { w: 130, h: 46, fill: RD }, line: { w: 320, h: 3, fill: NV }, img: { w: 520, h: 340 } }[k];
   const n = (S().free || []).length;
   const f = Object.assign({ id: 'f' + Date.now().toString(36), k, x: Math.round((W - base.w) / 2) + (n % 5) * 16, y: Math.round((H - base.h) / 2) + (n % 5) * 16 }, base, extra || {});
   commit(() => { const s = S(); s.free = s.free || []; s.free.push(f); });
@@ -1529,7 +2564,7 @@ function makeBG() {
 function initRibbon() {
   makeBG();
   $('#rsize').innerHTML = '<option value="">字号</option>' + SIZES.map(v => `<option value="${v}">${v}</option>`).join('');
-  $('#ribbon').addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+  $('#ribbon').addEventListener('mousedown', e => { if (e.target.closest('button') && !document.activeElement.matches('#eqtex,#eqpt')) e.preventDefault(); });
   $('#ribbon').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.cmd) { const v = { color: $('#rcolor').value, hl: $('#rhl').value, fill: $('#rfill').value, line: $('#rline').value }[b.dataset.cmd]; fmt(b.dataset.cmd, v); }

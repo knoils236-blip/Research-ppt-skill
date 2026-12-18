@@ -280,6 +280,232 @@ label{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
 .sl.blue .tb .z1{background:#f2f2f2}
 .sl.blue [data-t="@meta.kind"]{text-shadow:0 0 8px #fff}
 .sl.blue .cvt{text-shadow:0 0 10px #c00000}
+/* C 图文答辩风。标题、标签、分隔线与图组在导出时仍然分离。 */
+.sl.atlas{--nv:#154d80;--lt:#edf4fa;--rd:#a60913;font-family:"Times New Roman","Microsoft YaHei","Noto Sans CJK SC","PingFang SC",sans-serif}
+.sl.atlas.indigo{--nv:#202876;--lt:#f0f1fa}
+.sl.atlas.plum{--nv:#662174;--lt:#f6eff7}
+.sl.atlas.jade{--nv:#075c45;--lt:#eaf4ee}
+.sl .vtext,.sl .vkey,.sl .vtag,.sl .vrail,.sl .vcore{display:flex;align-items:center;justify-content:center;text-align:center;color:var(--nv);line-height:1.16}
+.sl .vtext{white-space:nowrap}
+.sl .vrule{top:64px;left:0;width:1280px;height:3px;background:var(--nv)}
+.sl .vband{top:0;left:0;width:1280px;height:66px;background:var(--nv)}
+.sl .vnum{background:var(--nv);color:white;border-radius:28px;font-size:37px}
+.sl .vnum.flat{border-radius:0}
+.sl .vtitle,.sl .vcenter{font-size:38px}
+.sl .vtitle{justify-content:flex-start;text-align:left}
+.sl .vchapter{color:var(--rd);font-size:32px}
+.sl .vlabel{font-size:25px;justify-content:flex-end;text-align:right}
+.sl .vpage{font-size:22px}
+.sl .reverse .vtext{color:white}
+.sl .vsum{left:40px;top:82px;width:1200px;height:64px;display:flex;align-items:center;background:#f7f9fb;border:1px solid #d6dee5}
+.sl .vkey{width:150px;height:100%;background:var(--nv);color:white;font-size:23px;flex:none}
+.sl .vstatement{flex:1;padding:0 20px;font-size:23px;line-height:1.24}
+.sl .vstatement.solo{font-size:25px;color:var(--rd);text-align:center}
+.sl.atlas .bar{left:40px;right:40px;top:650px;height:52px;padding:0 14px;font-size:25px;line-height:1.15}
+.sl .vsource{left:40px;width:1200px;top:692px;height:24px;color:#44556b;font-size:16px;white-space:nowrap}
+.sl .vboard,.sl .vp{border:1px solid #cbd6de;background:white;box-shadow:0 3px 7px #182e4712}
+.sl .vside,.sl .vaxis,.sl .vrail{font-size:25px;background:var(--lt);line-height:1.28}
+.sl .vaxis,.sl .vrail{background:var(--nv);color:white;font-size:22px}
+.sl .vrail{width:40px;flex:none}
+.sl .vlink{background:white;color:#222f40;font-size:16px;white-space:normal}
+.sl .vedge{height:2px;background:var(--nv);transform-origin:0 50%}
+.sl .vedge:after{content:"";position:absolute;right:0;top:-4px;border-left:10px solid var(--nv);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.sl .vline,.sl .vdot{background:var(--nv)}
+.sl .vdot{border-radius:50%;border:2px solid white}
+.sl .vp .pb{inset:0;gap:10px;padding:0 0 10px;align-items:stretch}
+.sl .vp .vtop{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 10px;min-height:44px;background:var(--nv);color:white}
+.sl .vp .vheading{font-size:22px;text-align:center;line-height:1.22}
+.sl .vtag{flex:none;padding:3px 12px;border-radius:20px;color:var(--nv);background:white;font-size:19px}
+.sl .vp .vresult{flex:none;background:var(--lt);color:var(--nv);padding:7px 10px;text-align:center;font-size:20px;line-height:1.23;margin:0 10px}
+.sl .vp .vevidence,.sl .vp .vintro,.sl .vp .vunitbody,.sl .vp .vdetails{min-height:0;min-width:0;flex:1;display:flex;flex-direction:column;gap:8px;justify-content:center}
+.sl .vp .vevidence{padding:0 10px}
+.sl .vp .vdetails{padding:0 14px}
+.sl .vp .vevidence+.vdetails{flex:none}
+.sl .vp .it .tx{font-size:19px}
+.sl .vp .mk{width:11px;height:11px;border-color:var(--nv)}
+.sl .vp .mk.tri{background:var(--nv)}
+.sl .vp.hl{border:2px solid var(--rd)}
+.sl .vp .vheading,.sl .vstatement,.sl .vp .vresult{overflow-wrap:anywhere}
+.sl .vp.wing .vtop,.sl .vp.period .vtop,.sl .vp.unit .vtop{background:var(--lt);color:var(--nv)}
+.sl .vp.period .vtop{flex-direction:column;gap:9px;padding:9px 4px}
+.sl .vp.period .vtag,.sl .vp.unit .vtag{background:var(--nv);color:white}
+.sl .vp.tabbed .vtop{margin:0 14px;border-radius:0 0 14px 14px}
+.sl .vp.core .pb,.sl .vp.track .pb,.sl .vp.unit .pb{flex-direction:row;padding:0;gap:0}
+.sl .vp .vcore{width:140px;flex:none;color:var(--rd);font-size:29px;line-height:1.38;background:var(--lt)}
+.sl .vp.core .vintro,.sl .vp.track .vintro{padding:8px 14px;gap:6px}
+.sl .vp.core .vtop{border-radius:26px;padding:5px 12px;min-height:38px}
+.sl .vp.core .vdetails,.sl .vp.track .vdetails{flex:none;padding:0 5px}
+.sl .vp.core .vevidence,.sl .vp.track .vevidence{padding:7px 10px;flex:1.3}
+.sl .vp.track .vtop{align-self:flex-start;min-height:35px;padding:4px 14px;border-radius:6px}
+.sl .vp.unit .vunitbody{background:#f6f8fa;gap:0;justify-content:flex-start}
+.sl .vp.unit .vtop{min-height:47px;gap:12px}
+.sl .vp.unit .vtag{background:var(--rd);font-size:18px;line-height:1.08}
+.sl .vp.unit .vheading{font-size:20px}
+.sl .vp.unit .it .tx{font-size:18px;text-align:center}
+.sl .vp.unit .mk{display:none}
+.sl .vp.unit .vdetails{padding:0 5px}
+.sl .vp.short .pb{gap:5px;padding-bottom:5px}
+.sl .vp.short.unit .pb{gap:0;padding:0}
+.sl .vp.short .vheading{font-size:20px}
+.sl .vp.short .vresult{font-size:18px;padding:4px 6px}
+.sl .vgroup{display:grid;flex:1;min-height:0;gap:7px}
+.sl .vgroup .fig{min-height:0;min-width:0}
+.sl .vp .tb>div{font-size:18px;min-height:34px}
+.sl.cited .bar,.sl.cited .bln,.sl.cited .bdec{transform:translateY(-22px)}
+.sl .vkey,.sl .vstatement{min-width:0}
+.sl .vstub{background:var(--nv)}
+.sl .vstubtitle{background:var(--lt);font-size:24px;white-space:normal;padding:12px}
+.sl .vp .vpoint{width:20px;height:50px;align-self:center;background:#d3e1ed;clip-path:polygon(0 0,100% 50%,0 100%,0 76%,50% 50%,0 24%)}
+.sl .vtip{left:622px;width:36px;height:16px;background:var(--nv);clip-path:polygon(0 100%,50% 0,100% 100%)}
+.sl .vp.unit .vtop{background:white}
+.sl .vp.unit .vdetails{margin:4px 12px}
+.sl .vp.track .vintro{padding:8px 22px;justify-content:center;gap:12px}
+.sl .vp.track .it .tx{font-size:21px}
+.sl .vp.core .vheading{font-size:22px}
+.sl .vp.core .it .tx{font-size:18px}
+.sl .vp .vunitbody .vtop{border:1px solid var(--lt)}
+.sl .vp .vunitbody .vheading{font-size:21px}
+.sl .vp.period .vtag{font-size:21px;padding:5px 18px}
+.sl .vp.period .vheading{font-size:24px}
+.sl .vp.hl .vtop{background:var(--rd);color:white}
+.sl .vp.hl .vtag{color:var(--rd);background:white}
+/* 章节式科研汇报使用通版图区。字段与图组各自可编辑。 */
+.sl.research{--pale:#eff7fc;--ink:#081f52;--fine:#8297b4;--red:#c61518;font-family:"Times New Roman","Microsoft YaHei","Noto Sans CJK SC","PingFang SC",sans-serif}
+.sl.academic .hd{left:22px;top:3px;font-size:45px;height:68px}
+.sl.academic .pg{top:5px;font-size:32px;text-align:right}
+.sl.academic .l1{left:8px;right:8px;top:74px;height:7px}
+.sl.academic .l2{display:none}
+.sl.research .ptxt{display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;line-height:1.24;font-size:22px;flex:none}
+.sl.research .ptxt>span{min-width:0}
+.sl .pstrip{display:flex;align-items:stretch;gap:8px}
+.sl .plead{padding:0 13px;border:2px solid #a0a9b4;align-items:center;background:white}
+.sl .plead.quiet{border:none;background:#f5f8fc}
+.sl .plead.quiet .pstatement{justify-content:center;text-align:center;font-size:25px}
+.sl .pstrip .pstatement{flex:1;text-align:left;justify-content:flex-start;font-size:23px}
+.sl .pstrip .pkey{color:var(--red);font-size:25px;min-width:110px}
+.sl .ptxt.ptab{background:var(--nv);color:white;font-size:25px;border-radius:6px}
+.sl .pissue{border:2px solid var(--nv);background:#f7faff;padding-right:12px;gap:18px}
+.sl .pstrip .pissuekey{width:140px;background:var(--nv);color:white;font-size:25px}
+.sl .ptxt.pend{padding:0 18px;background:var(--nv);color:white;font-size:24px}
+.sl .pshape{flex:none;background:var(--nv);display:block}
+.sl .pshape.red,.sl .pshape[data-s=dia]{background:var(--red)}
+.sl .pshape[data-s=dia]{width:21px;height:21px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.sl .pshape[data-s=rarr]{clip-path:polygon(0 25%,68% 25%,68% 0,100% 50%,68% 100%,68% 75%,0 75%)}
+.sl .pshape[data-s=larr]{clip-path:polygon(100% 25%,32% 25%,32% 0,0 50%,32% 100%,32% 75%,100% 75%)}
+.sl .pshape[data-s=darr]{clip-path:polygon(25% 0,75% 0,75% 54%,100% 54%,50% 100%,0 54%,25% 54%)}
+.sl .pshape[data-s=chev]{clip-path:polygon(0 0,48% 0,100% 50%,48% 100%,0 100%,52% 50%)}
+.sl .pshape[data-s=plus]{clip-path:polygon(0 34%,34% 34%,34% 0,66% 0,66% 34%,100% 34%,100% 66%,66% 66%,66% 100%,34% 100%,34% 66%,0 66%)}
+.sl .parrow .pshape{width:100%;height:100%}
+.sl .pconditions{align-items:center;gap:12px}
+.sl .pconditions .ptxt{height:100%;border:2px solid var(--nv);font-size:24px}
+.sl .pconditions .pcondition{width:142px;background:var(--pale)}
+.sl .pconditions .ptarget{flex:1;color:var(--nv)}
+.sl .pconditions .pshape{width:64px;height:46px;background:#0b5799}
+.sl .pn.paper{border:0;background:transparent;display:flex;flex-direction:column;gap:7px;align-items:stretch}
+.sl .paper .vgroup{min-height:40px}
+.sl .paper .ptitle{font-size:23px;color:var(--nv);padding:4px 7px}
+.sl .paper .ptag{font-size:21px;color:var(--nv);padding:5px 12px}
+.sl .paper .presult,.sl .paper .pnote{background:var(--pale);color:var(--nv);font-size:21px;padding:6px}
+.sl .paper .pnote,.sl .paper.hl .ptitle{color:var(--red)}
+.sl .paper .plines{display:flex;flex-direction:column;gap:5px}
+.sl .paper .pitem{font-size:21px;padding:3px 5px}
+.sl .paper .vgroup .fig{min-height:0}
+.sl .paper.hypothesis{justify-content:center}
+.sl .hypothesis .ptitle,.sl .hypothesis .presult{border:2px solid var(--nv);color:var(--red);background:white;padding:8px 4px}
+.sl .paper.sample .ptitle{background:var(--pale);font-size:23px}
+.sl .paper.purposeL,.sl .paper.purposeR{flex-direction:row;align-items:stretch}
+.sl .paper.purposeR{flex-direction:row-reverse}
+.sl .paper .pvert{width:48px;background:var(--nv);font-size:25px;color:white;line-height:1.28}
+.sl .pexplain{background:var(--pale);flex:1.25;min-width:0;padding:8px;display:flex;flex-direction:column;justify-content:space-evenly}
+.sl .pexplain .pitem{background:white}
+.sl .pframe,.sl .paper.unknown{border:2px solid var(--nv)}
+.sl .paper.known .ptag{align-self:center;border-radius:22px;border:2px solid var(--nv)}
+.sl .paper.known .ptitle{background:var(--pale);color:#141c29;font-size:21px}
+.sl .paper.unknown .ptitle{background:var(--nv);color:white;font-size:25px;padding:10px}
+.sl .paper.unknown .presult{background:white;color:var(--red);padding:8px 10px;font-size:23px}
+.sl .plimit .pshape{position:absolute;inset:0;background:#e1effb;clip-path:polygon(0 25%,78% 25%,78% 0,100% 50%,78% 100%,78% 75%,0 75%)}
+.sl .plimit .plimittext{position:absolute;inset:23% 24% 23% 3%;font-size:20px;text-align:left;justify-content:flex-start}
+.sl .pphases{gap:13px}
+.sl .pphase{position:relative;flex:1;min-width:0}
+.sl .pphase .pdescription{position:absolute;inset:24px 0 0;background:var(--pale);padding:20px 3px 0;font-size:20px}
+.sl .pphase .pindex{position:absolute;top:0;left:16%;width:68%;height:45px;border:2px solid var(--nv);border-radius:20px;background:white;font-size:21px;color:var(--nv);z-index:1}
+.sl .branch .pitem{background:var(--pale);color:var(--nv);font-size:21px;padding:5px 2px}
+.sl .paper.task{padding-top:25px;gap:3px}
+.sl .task .ptaskname{margin:0 12px;border:1.8px solid #2786b5;height:82px;display:flex;align-items:center;justify-content:center;padding-top:16px}
+.sl .task .ptitle{font-size:21px;color:#111;padding:0 4px}
+.sl .task .phex{position:absolute;top:0;left:18%;right:18%;height:46px}
+.sl .phex .pshape{position:absolute;inset:0;clip-path:polygon(7% 0,93% 0,100% 50%,93% 100%,7% 100%,0 50%)}
+.sl .phex .ptag{position:absolute;inset:0;color:white;font-size:24px;padding:0 12px}
+.sl .paper.plate{padding:10px 13px;border:1.7px solid var(--fine);gap:10px}
+.sl .pcap{display:flex;align-items:center;background:var(--nv);min-height:51px;padding:4px 10px;gap:8px}
+.sl .pcap .pshape{width:29px;height:32px;background:white}
+.sl .pcap .ptitle{color:white;text-align:left;justify-content:flex-start;font-size:24px}
+.sl .paper .pbullets{background:var(--pale);padding:12px 15px}
+.sl .paper .pbullets .tx{font-size:21px}
+.sl .paper .pbullets .items{gap:9px}
+.sl .paper.numbered{justify-content:space-evenly}
+.sl .pnumbered{display:flex;align-items:center;gap:12px;padding:5px 0}
+.sl .pnumbered .pcircle{width:43px;height:43px;border:2px solid var(--nv);border-radius:50%;color:var(--nv);font-size:25px}
+.sl .pnumbered .pitem{flex:1;text-align:left;justify-content:flex-start;font-size:22px}
+.sl .synthesis .ptitle{background:var(--pale);font-size:21px;color:#151a21}
+.sl .ptrace{align-items:center}
+.sl .ptrace .pnode{background:var(--nv);color:white;font-size:20px;flex:1;padding:9px 2px}
+.sl .ptraceverb{width:89px;display:flex;flex-direction:column;align-items:center}
+.sl .ptraceverb .pverb{font-size:18px}
+.sl .ptraceverb .pshape{width:100%;height:15px}
+.sl .ptimeline,.sl .ptick{background:var(--nv)}
+.sl .ptick{border-radius:50%;border:2px solid white}
+.sl .stage .ptag{font-size:24px}
+.sl .stage .ptitle{background:var(--pale);padding:7px}
+.sl .stage .pitem{font-size:20px}
+.sl .channel .ptitle{background:var(--nv);color:white;height:52px;font-size:23px}
+.sl .paper.channel.hl .ptitle{background:var(--red);color:white}
+.sl .channel .presult{background:transparent;color:var(--nv)}
+.sl .channel .pitem{font-size:20px}
+.sizewarn{color:#a52014;font-size:12px}
+.sl .paper .tb>div{min-height:46px;font-size:20px}
+.sl .paper .tb{margin:auto 0}
+.sl .paper.hero .tb{margin:0}
+.sl .paper.numbered .tb{margin:0}
+.sl .paper.hero{justify-content:center}
+.sl .paper.pivot{justify-content:center}
+.sl .paper .ptaskname{flex:none}
+.sl .paper .pcap{flex:none}
+.sl .paper .pcap .ptitle{flex:1}
+.sl .paper .pbullets,.sl .paper .plines,.sl .paper .pnumbered{flex:none}
+.sl .paper .ptxt>span{overflow-wrap:anywhere}
+.sl.research .pphase .pindex{font-size:20px}
+.sl .paper.chain .vgroup,.sl .paper.stage .vgroup{flex:0 1 310px}
+.sl .paper.chain,.sl .paper.stage{gap:15px}
+.sl .paper.stage .tb{margin:auto 0}
+.sl .paper.chain .pitem,.sl .paper.stage .pitem{min-height:58px}
+.sl .paper.stage .presult{margin-top:auto}
+.sl .paper.chain .ptitle{background:var(--nv)}
+/* 同组图、说明和读数共享边界。仅给主图和同口径对照加深色标题。 */
+.sl .pn.evidence{gap:6px;justify-content:flex-start}
+.sl .evidence .phead{display:flex;min-height:42px;flex:none;align-items:stretch;background:var(--pale)}
+.sl .evidence .phead .ptitle{flex:1;font-size:23px}
+.sl .evidence .phead .ptag{background:var(--nv);color:white}
+.sl .evidence.lead .phead,.sl .evidence.peer .phead{background:var(--nv)}
+.sl .evidence.lead .phead .ptitle,.sl .evidence.peer .phead .ptitle{color:white}
+.sl .evidence.peer .phead .ptag{background:var(--pale);color:var(--nv);border:1.6px solid var(--nv)}
+.sl .evidence .tb{margin:0}
+.sl .evidence .tb>div{min-height:41px;font-size:20px;padding:3px 5px}
+.sl .evidence.peer .tb .th0{background:var(--pale);color:var(--nv)}
+.sl .evidence.peer .tb .z1{background:white;font-size:24px}
+.sl .evidence.peer .tb .z0{background:var(--pale)}
+.sl .evidence .plines{gap:4px}
+.sl .evidence .pitem{font-size:21px}
+.sl .evidence:not(:has(.vgroup,.eqgroup)) .tb{flex:1}
+.sl .evidence:not(.lead,.peer) .phead:not(:has(.ptag)){background:transparent}
+
+
+/* 公式的实际字号由可用宽高共同决定。禁止沿单轴拉伸。 */
+.sl .eqgroup{display:flex;flex-direction:column;align-items:stretch;justify-content:space-evenly;flex:1 1 auto;gap:14px;min-height:0;min-width:0}
+.sl .eqbox{display:flex;justify-content:center;align-items:center;min-height:0;min-width:0}
+.sl .eqbox img{display:block;max-width:100%;max-height:100%;object-fit:contain;pointer-events:none}
+.sl .eqerror{color:#ab1317;background:#fff0ec;font-size:18px;padding:6px;overflow-wrap:anywhere}
+#eqtex{font-family:monospace}
 </style>
 </head>
 <body>
@@ -322,6 +548,7 @@ label{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
    <span class="rs"></span>
    <button data-ins="text" title="插入文本框">文本框</button>
    <select id="rshape" title="插入形状" aria-label="插入形状"><option value="">形状</option><option value="rect">矩形</option><option value="round">圆角矩形</option><option value="oval">椭圆</option><option value="arrow">箭头</option><option value="line">直线</option></select>
+   <button data-ins="math" title="插入 LaTeX 公式">公式</button>
    <button data-ins="img" title="插入图片">图片</button><input type="file" id="insimg" accept="image/png,image/jpeg,image/webp" hidden>
    <span class="cpick" title="形状/模块填充色"><button data-cmd="fill" aria-label="填充色">填充<i id="cfill" style="background:var(--lt)"></i></button><input type="color" id="rfill" value="var(--lt)" list="pal" aria-label="选择填充色"></span>
    <span class="cpick" title="边框颜色"><button data-cmd="line" aria-label="边框色">边框<i id="cline" style="background:var(--nv)"></i></button><input type="color" id="rline" value="var(--nv)" list="pal" aria-label="选择边框色"></span>
@@ -392,6 +619,7 @@ label{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
 <div id="measure" aria-hidden="true"></div>
 
 <script src="lib/pptxgen.bundle.js"></script>
+<script src="lib/mathjax-tex-svg.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -113,7 +113,7 @@ def write_feedback(deck):
         for n in notes:
             s = byid.get(n.get('slide')) or {}
             cur = lookup(s, n.get('t') or '', deck) if n.get('t') else None
-            if (n.get('t') or '').endswith('fig') and isinstance(cur, str):
+            if re.search(r'\.(fig|extraFigs\.\d+)$', n.get('t') or '') and isinstance(cur, str):
                 cur = '图片 %s：%s' % (cur, ((deck.get('assets') or {}).get(cur) or {}).get('cap', ''))
             if isinstance(cur, (dict, list)):
                 cur = json.dumps(cur, ensure_ascii=False)[:160]
@@ -233,6 +233,19 @@ class H(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         u = urlparse(self.path)
+        if u.path == '/api/equation':
+            # Local requests only. No document, file name or command comes from the client.
+            if self.headers.get_content_type() != 'application/json' or int(self.headers.get('Content-Length', 0)) > 32768:
+                return self.send_json({'error': '公式输入格式或长度不符合要求'}, 400)
+            from equations import native_shape
+            try:
+                data = json.loads(self.body())
+                if not isinstance(data['tex'], str) or not 0 < len(data['tex']) <= 5000:
+                    raise ValueError('公式不能为空或超过 5000 个字符')
+                shape = native_shape(data['tex'], data['pt'], data['id'], data['x'], data['y'], data['w'], data['h'])
+                return self.send_json({'shape': shape})
+            except (KeyError, TypeError, ValueError, OverflowError) as error:
+                return self.send_json({'error': str(error)}, 400)
         if u.path == '/api/asset':
             try:
                 j = json.loads(self.body().decode('utf-8'))

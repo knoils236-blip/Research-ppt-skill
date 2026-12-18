@@ -1,0 +1,165 @@
+{
+  "meta": {
+    "style": "atlas",
+    "kind": "数学公式示例",
+    "title": "科研公式排版示例",
+    "mathMode": "native"
+  },
+  "chapters": [
+    "胞元模量的幂律拟合",
+    "从位移到柔度",
+    "自由振动与固有频率"
+  ],
+  "assets": {
+    "f8": {
+      "src": "fig/f8.jpg",
+      "cap": "图8 六种胞元等效杨氏模量双对数（Gibson–Ashby）拟合",
+      "role": "plot",
+      "minWidth": 660
+    }
+  },
+  "slides": [
+    {
+      "id": "eq1",
+      "type": "content",
+      "ch": 0,
+      "title": "胞元模量的幂律拟合",
+      "layout": "inspect",
+      "summary": {
+        "key": "标度关系",
+        "text": "六种胞元分别拟合，双对数图中直线的斜率就是特征指数。"
+      },
+      "panels": [
+        {
+          "fig": "f8"
+        },
+        {
+          "title": "归一化杨氏模量",
+          "equations": [
+            "\\frac{E^{\\ast}}{E_s}=C_1\\bar{\\rho}^{\\,n_1}"
+          ],
+          "mathSize": 30,
+          "table": {
+            "rows": [
+              [
+                "构型",
+                "特征指数"
+              ],
+              [
+                "Cubic",
+                "1.9585"
+              ],
+              [
+                "Octahedral",
+                "1.8295"
+              ],
+              [
+                "CBC",
+                "1.6744"
+              ]
+            ]
+          },
+          "items": [
+            "横轴取相对密度的常用对数。",
+            "纵轴取胞元与母材模量比的常用对数。"
+          ]
+        }
+      ],
+      "source": "点阵算例图 8 和表 1。按图中记号写出幂律关系，表中节选三种构型。"
+    },
+    {
+      "id": "eq2",
+      "type": "content",
+      "ch": 1,
+      "title": "从位移到柔度",
+      "layout": "plates",
+      "summary": {
+        "key": "静力平衡",
+        "text": "在线弹性、小变形条件下，给定载荷后先求位移，再计算柔度。"
+      },
+      "panels": [
+        {
+          "title": "施加约束后的平衡方程",
+          "equations": [
+            "\\mathbf{K}\\mathbf{u}=\\mathbf{f}",
+            "\\begin{bmatrix} k_1+k_2&-k_2 \\\\ -k_2& k_2 \\end{bmatrix}\\!\\begin{bmatrix}u_1\\\\u_2\\end{bmatrix}=\\begin{bmatrix}0\\\\F\\end{bmatrix}"
+          ],
+          "mathSize": 23,
+          "items": [
+            "两个线性弹簧串联，左端固定。",
+            "力作用在最右端，两个自由节点均可移动。"
+          ]
+        },
+        {
+          "title": "柔度与单元应变能",
+          "equations": [
+            "C=\\mathbf{f}^{\\mathsf{T}}\\mathbf{u}",
+            "C=\\mathbf{u}^{\\mathsf{T}}\\mathbf{K}\\mathbf{u}=2\\sum_{e=1}^{2}U_e"
+          ],
+          "mathSize": 26,
+          "items": [
+            "每个弹簧的应变能为刚度乘以伸长量平方的一半。",
+            "相同载荷下，末端位移越小，柔度越低。"
+          ]
+        }
+      ],
+      "arrows": {
+        "forward": "将平衡方程求出的位移代入柔度表达式"
+      },
+      "source": "教学示例。两个弹簧的刚度均为正，忽略阻尼与惯性。"
+    },
+    {
+      "id": "eq3",
+      "type": "content",
+      "ch": 2,
+      "title": "自由振动与固有频率",
+      "layout": "inspect",
+      "summary": {
+        "key": "模态分析",
+        "text": "忽略阻尼时，质量和刚度共同决定结构的固有频率。"
+      },
+      "panels": [
+        {
+          "title": "无阻尼自由振动",
+          "equations": [
+            "\\mathbf{M}\\ddot{\\mathbf{u}}+\\mathbf{K}\\mathbf{u}=\\mathbf{0}",
+            "\\mathbf{K}\\boldsymbol{\\phi}_i=\\omega_i^2\\mathbf{M}\\boldsymbol{\\phi}_i",
+            "f_i=\\frac{\\omega_i}{2\\pi}=\\frac{1}{2\\pi}\\sqrt{\\lambda_i}"
+          ],
+          "mathSize": 29,
+          "result": "特征值为圆频率的平方，换算后得到以 Hz 表示的固有频率。"
+        },
+        {
+          "title": "三种方案的一阶固有频率",
+          "table": {
+            "rows": [
+              [
+                "方案",
+                "频率 / Hz"
+              ],
+              [
+                "实用区间",
+                "1273.4"
+              ],
+              [
+                "全域区间",
+                "1384.6"
+              ],
+              [
+                "均匀填充",
+                "918.72"
+              ]
+            ]
+          },
+          "items": [
+            "相同用料下，两种变密度方案的一阶频率均高于均匀填充。",
+            "振型描述相对变形，不能直接给出受迫振动的幅值。"
+          ]
+        }
+      ],
+      "source": "左侧为线性模态分析的基本方程。右表取自点阵算例表 3。"
+    }
+  ],
+  "notes": [],
+  "requests": []
+}

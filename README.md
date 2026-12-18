@@ -1,12 +1,13 @@
 # Research-ppt-skill
 
 一个用于生成**中文科研汇报 PPT**的 Agent Skill（`research-report-ppt`），附带本地 PPT 工作台。
-输出 16:9 的 `.pptx`，适用于组会文献汇报、课题汇报、开题答辩、项目答辩、进展汇报、毕业答辩和主题综述。内置两种版式风格：
+输出 16:9 的 `.pptx`，适用于组会文献汇报、课题汇报、开题答辩、项目答辩、进展汇报、毕业答辩和主题综述。可选三种视觉风格。
 
-- **A 藏青学术风**（藏青 + 红）：组会、文献、课题汇报默认；
-- **B 蓝色答辩风**（亮蓝 + 红，白卡片 + 浅色几何背景，节号页眉、“核心目标 / 研究内容 / 预期成果”三行式）：各类答辩默认。
+- **A 藏青学术风**适合组会、文献和课题汇报。
+- **B 蓝色答辩风**适合开题、项目和毕业答辩。
+- **C 图文答辩风**适合多图比较、研究路线和成果展示。
 
-用户也可以上传自己的 PPT 模板，skill 会先学习模板的版面再照着做。
+设计每页时，先确定听众要看出的差别，再按原图比例、读数要求和证据关系安排图文。可以参考截图、视频成稿或已有 PPT 的设计，也可以沿用指定母版。详见[图文设计与放映检查](research-report-ppt/references/reading-layouts.md)。
 
 ## 两种使用模式
 
@@ -38,6 +39,8 @@ python research-report-ppt/workbench/serve.py 输出目录/deck.json --no-browse
 - 像 PowerPoint 一样编辑：
   - 字体、字号、加粗、倾斜、下划线、字色、高亮、对齐；
   - 插入文本框、形状和图片，可以拖动、缩放。
+- 在“编辑 → 模块排列”中选择“按图文内容排布”。工作台会根据图表、公式和说明试排，体检会提示图片过小、图位留白过多和重复说明。
+- 点击“公式”输入 LaTeX，离线预览。默认优先导出可编辑的 Office 数学公式，部分多行对齐公式或原生转换不可用时保留高清图片。详见[公式指南](research-report-ppt/references/equations.md)。
 - 每页可以切换**不同的内容表达方式**：图表主导、编号要点、对照表格、数据卡片、单图聚焦等，也可以让 AI 再设计。
 - 点选元素写批注，交给 AI 修改：
   - 工作台的**所有改动都实时写进 `deck.json`**，待办汇总在 `feedback.md`，AI 读取后就能处理；
@@ -45,14 +48,14 @@ python research-report-ppt/workbench/serve.py 输出目录/deck.json --no-browse
 - 还有规则体检、故事线、演示、导出 `.pptx`、导出讲稿 `.md`。
 - 只需要 Python 标准库，可以离线使用。
 
-数据格式和 AI 协作约定见 `workbench/SCHEMA.md`。
+数据格式和 AI 协作约定见 [SCHEMA.md](research-report-ppt/workbench/SCHEMA.md)。将[图文示例](research-report-ppt/references/dense.json)或[公式示例](research-report-ppt/references/equations.json)复制到输出目录并命名为 `deck.json`，即可用上面的命令打开。
 
 ## 主要规则（详见 `research-report-ppt/SKILL.md`）
 
 - 从观众视角出发，逻辑优先于设计；默认做“阅读型”PPT，一页一个主题。
 - 按汇报性质选择章节结构；研究思路页必须画出真实的研究流程，所有箭头和关系都要有依据。
-- 背景页用因果链/技术链，结果页用“分类 + 图表 + 关键句”，提供“成果介绍型”“规律/机制分析型”两种页面模板。
-- 视觉规范：统一配色和字体、全稿加粗、不用动画和艺术字、符号用形状绘制、元素对齐、留白均匀。
+- 背景页交代问题和共同条件，结果页把图表、读数和判断放在一起。相同条件只写一次。
+- 视觉规范：统一配色和字体、正文加粗，数学符号保留原有字重、不用动画和艺术字、符号用形状绘制、元素对齐、留白均匀。
 - 生成后渲染检查；收到修改意见时逐页排查全稿的同类问题。
 
 ## 安装
@@ -68,9 +71,9 @@ python research-report-ppt/workbench/serve.py 输出目录/deck.json --no-browse
 
 ## 依赖
 
-生成和检查 `.pptx` 时通常会用到：`python-pptx`、`PyMuPDF`（从 PDF 提取图片）、`Pillow`，以及 LibreOffice（渲染检查）。工作台只需要 Python 3.7 以上版本。
+生成和检查 `.pptx` 时通常会用到：`python-pptx`、`PyMuPDF`（从 PDF 提取图片）、`Pillow`，以及 LibreOffice（渲染检查）。工作台基础功能仅需 Python 3.7 以上版本。导出原生公式另需支持 `--sandbox` 的 Pandoc，直接用 Python 脚本渲染公式还需 Node.js。
 
-第三方组件：工作台内置 [PptxGenJS](https://github.com/gitbrent/PptxGenJS) 4.0.1（MIT 许可，见 `workbench/lib/pptxgenjs-LICENSE.txt`）。
+工作台内置 PptxGenJS 4.0.1（[MIT 许可](research-report-ppt/workbench/lib/pptxgenjs-LICENSE.txt)）和 MathJax 3.2.2（[Apache 2.0 许可](research-report-ppt/workbench/lib/mathjax-LICENSE.txt)）。
 
 ## 使用示例
 
